@@ -199,7 +199,7 @@ def main():
     # Гучність за важливістю: грім – найгучніший, розряди рядків тихіші, кліки ще тихіші, далекий грім – ледь чутно.
     place(mix, thunder(3.2), T_HOOK, 1.0, 0.25)          # удар у ціну – праворуч, як блискавка
     for i, t0 in enumerate(T_ROWS):
-        place(mix, zap(1.0 + 0.12 * i), t0, 0.5, 0.35)
+        place(mix, zap(1.0 + 0.12 * i), t0, 0.36, 0.35)
     for i, t0 in enumerate(T_STEPS):
         place(mix, tick(1.0 + 0.1 * i), t0, 0.2, -0.3)
     place(mix, thunder(3.0), T_CTA, 0.95, 0.25)          # удар у кнопку

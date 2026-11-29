@@ -72,7 +72,7 @@ p, h2, ul, ol { margin: 0; padding: 0; list-style: none; font-weight: inherit; f
 .label { font-size: 48px; font-weight: 500; line-height: 1.2; }
 .price { font-size: 348px; line-height: .92; letter-spacing: -0.045em; color: #fff; }
 #price {
-  --g: 1; display: inline-block; transform-origin: 0 62%;   /* росте праворуч – лівий край не виходить із зони */
+  --g: 1; display: inline-block; white-space: nowrap; transform-origin: 0 62%;   /* росте праворуч – лівий край не виходить із зони */
   /* розмір і лівий відступ підганяє promo.js: довша ціна (у гривні) зменшиться сама, а знак стане врівень із підписом */
   /* ближнє світіння; великий ореол малює promo.js на полотні */
   text-shadow: 0 0 34px rgb(124 136 255 / calc(.5 * var(--g)));

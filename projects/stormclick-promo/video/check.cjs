@@ -19,8 +19,8 @@ const TL = JSON.parse(tlSrc.slice(tlSrc.indexOf('= {') + 2, tlSrc.lastIndexOf('}
 const FPS = TL.fps, N = TL.frames, DUR = N / FPS, W = 1080, H = 1920;
 // безпечна зона: 14% згори, 35% знизу, 6% ліворуч, 12% праворуч (колонка кнопок TikTok)
 const SAFE = { l: W * 0.06, r: W * 0.88, t: H * 0.14, b: H * 0.65 };
-const CALM = [45, 190, 320, 430];        // спокійні кадри для контрасту
-const MATCH = [20, 150, 300, 420];       // кадри для звірки mp4 зі сценою
+const CALM = TL.calm, MATCH = TL.match;   // спокійні кадри для контрасту і кадри для звірки mp4 зі сценою
+const { sceneHash } = require('./scenehash.cjs');
 
 const rows = [];
 const add = (n, name, ok, detail) => rows.push({ n, name, ok: !!ok, detail });
@@ -45,7 +45,7 @@ const lum = (r, g, b) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v 
     const TEXT = '.logo, .label, #price, .chip, .ln, .row .n, .row .t, .row .p, .fine, #s3-h, .step b, .step span, #btn, .url';
     const nodes = Array.from(document.querySelectorAll(TEXT));
     const q = (s) => document.querySelector(s), all = (s) => Array.from(document.querySelectorAll(s));
-    const tx = (n) => n.textContent.replace(/\s+/g, ' ').trim();
+    const tx = (n) => { const c = n.cloneNode(true); c.querySelectorAll('br').forEach((b) => b.replaceWith(' ')); return c.textContent.replace(/\s+/g, ' ').trim(); };   // перенос рядка – це пробіл
     const vis = (n) => { let o = 1; for (let e = n; e && e.id !== 'stage'; e = e.parentElement) { const cs = getComputedStyle(e); if (cs.visibility === 'hidden') return 0; o *= parseFloat(cs.opacity); } return o; };
     // групи тексту, які людина читає як одне ціле
     const groups = [['підпис гачка', [q('#s1-label')]], ['ціна гачка', [q('#price')]], ['термін гачка', [q('#s1-chip')]], ['заголовок табло', all('#s2 .ln')]]
@@ -115,8 +115,12 @@ const lum = (r, g, b) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v 
     if (!note.includes('Ціни орієнтовні') || !T.note2.includes('Ціни орієнтовні')) miss.push('примітка «Ціни орієнтовні» не збігається з сайтом');
     if (!note.includes('15 хвилин') || !T.note4.includes('15 хвилин') || !/безкоштовно/i.test(note) || !/безкоштовно/i.test(T.note4)) miss.push('«безкоштовно, 15 хвилин» не збігається з приміткою сайту');
     if (!fs.readFileSync(path.join(repo, 'agency', 'backlog.md'), 'utf8').includes(T.url)) miss.push('адреси ' + T.url + ' немає в agency/backlog.md');
+    // тексти, яких на сайті немає дослівно, – проти copy.json (його міняють лише після «так» власника)
+    const own = JSON.parse(fs.readFileSync(path.join(__dirname, 'copy.json'), 'utf8'));
+    eq('заголовок «Чому»', T.h3, own['s3-h']); eq('заголовок заклику', T.cta, own.cta); eq('примітка про ціни', T.note2, own.note2); eq('примітка заклику', T.note4, own.note4);
+    own.steps.forEach((w, i) => eq('підпис кроку ' + (i + 1), T.steps[i][1], w));
   }
-  add(3, 'Ціни, терміни й назви як на сайті', !miss.length, miss.length ? miss.join('; ') : checked + ' текстів звірено з pricing.js та i18n.js сайту, ще примітки й адресу: ' + T.rows.map((r) => nbsp(r.join(' · '))).join(' | '));
+  add(3, 'Ціни, терміни й назви як на сайті', !miss.length, miss.length ? miss.join('; ') : checked + ' текстів звірено: з pricing.js та i18n.js сайту і з copy.json (власні тексти ролика); ' + T.rows.map((r) => nbsp(r.join(' · '))).join(' | '));
 
   add(4, 'Найменший текст у кадрі ≥ 36 px', scene.minFont >= 36, scene.minFont.toFixed(1) + ' px (' + scene.minFontAt + '), з урахуванням масштабу сцени');
 
@@ -172,8 +176,9 @@ const lum = (r, g, b) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v 
       for (let y = y0; y < y1; y += 2) for (let x = x0; x < x1; x += 2) { const i = (y * W + x) * 3; ls.push(lum(raw[i], raw[i + 1], raw[i + 2])); }
       if (ls.length < 20) continue;
       ls.sort((a, b) => a - b);
-      const lt = lum(m.color[0], m.color[1], m.color[2]), lb = lt > 0.4 ? ls[Math.floor(ls.length * 0.95)] : ls[Math.floor(ls.length * 0.05)];   // гірший випадок: світлий фон під світлим текстом
-      const cr = (Math.max(lt, lb) + 0.05) / (Math.min(lt, lb) + 0.05); measured++;
+      // гірший із двох випадків: текст проти найсвітлішого і проти найтемнішого фону під ним (95-й і 5-й перцентилі)
+      const lt = lum(m.color[0], m.color[1], m.color[2]), ratio = (lb) => (Math.max(lt, lb) + 0.05) / (Math.min(lt, lb) + 0.05);
+      const cr = Math.min(ratio(ls[Math.floor(ls.length * 0.95)]), ratio(ls[Math.floor(ls.length * 0.05)])); measured++;
       if (cr < cmin.cr) cmin = { cr, at: m.name + ', кадр ' + CALM[k] };
     }
   }
@@ -198,7 +203,8 @@ const lum = (r, g, b) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v 
     const m = text(run('ffmpeg', ['-hide_banner', '-i', path.join(tmp, 's' + n + '.png'), '-i', f, '-lavfi', 'psnr', '-f', 'null', '-'])).match(/average:([\d.]+|inf)/);
     ps.push(m ? (m[1] === 'inf' ? 99 : parseFloat(m[1])) : 0);
   }
-  add(1, 'mp4 зібрано з поточної сцени', ps.length === MATCH.length && Math.min(...ps) >= 32, 'збіг кадрів ' + MATCH.join(', ') + ': ' + ps.map((p) => p.toFixed(1)).join(' / ') + ' дБ (поріг 32)' + (Math.min(...ps) < 32 ? ' – сцену змінено після рендеру, запусти node render.cjs' : ''));
+  const tag = ((probe.format.tags || {}).comment || '').replace('scene:', ''), now = sceneHash(), same = tag === now && Math.min(...ps) >= 37;
+  add(1, 'mp4 зібрано з поточної сцени', ps.length === MATCH.length && same, (tag === now ? 'відбиток вихідників збігається (' + now + ')' : 'відбиток у файлі ' + (tag || 'відсутній') + ', у вихідників ' + now) + '; збіг кадрів ' + MATCH.join(', ') + ': ' + ps.map((p) => p.toFixed(1)).join(' / ') + ' дБ (поріг 37)' + (same ? '' : ' – сцену змінено після рендеру, запусти node render.cjs'));
 
   // спалахи (WCAG 2.3.1): сітка 54×96 блоків у лінійній яскравості; спалах – блок посвітлішав щонайменше на 10% шкали
   const GW = 54, GH = 96, grid = run('ffmpeg', ['-loglevel', 'error', '-i', mp4, '-vf', 'scale=' + GW + ':' + GH + ':flags=area,format=gray', '-f', 'rawvideo', '-'], { encoding: 'buffer' }).stdout;

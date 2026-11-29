@@ -210,13 +210,14 @@ function buildStrikes() {
   const rowBolt = (i) => {
     const t = T.rows[i];
     const edge = onScreen(S2, pt('#row' + (i + 1), 1, 0.5), t), top = onScreen(S2, pt('#table', 1, 0), t), mid = onScreen(S2, pt('#s2-l2', 1, 0.5), t);
-    const lane = edge[0] + 50 + (i - 1) * 8;
+    const lane = edge[0] + 58 + (i - 1) * 8;
     const pts = [[X0[i], -60], [POCKET[i], mid[1] - 30 + i * 22], [lane, top[1] - 18]];
-    if (edge[1] - top[1] > 130) pts.push([lane + 6 - i * 4, edge[1] - 62]);
-    pts.push([edge[0] + 2, edge[1]]);
+    if (edge[1] - top[1] > 190) pts.push([lane + 10 - i * 6, edge[1] - 118]);
+    pts.push([edge[0] + 30, edge[1] - 36], [edge[0] + 2, edge[1]]);   // плавний захід у кромку, без зламу під 45°
     return {
       id: 'row' + i, t, lead: 0.07, pulses: [[0, 1], [0.17, 0.45]], power: 0.55, lit: [X0[i], 120], litR: 560, hit: edge, hitR: 190,
-      bolts: [{ pts, rough: [0.1, 0.05, 0.03, 0.04], seed: SEED[i], k: 1.9, branches: 2, span: [0.1, 0.5], side: -1, lenK: 0.55, taperEnd: 0.12 }],
+      // нерівність нижніх відрізків – до ±31 px: від скла лишається щонайменше 19 px
+      bolts: [{ pts, rough: [0.1, 0.09, 0.09, 0.1, 0.06], seed: SEED[i], k: 1.9, branches: 2, span: [0.1, 0.5], side: -1, lenK: 0.55, taperEnd: 0.1 }],
     };
   };
   STRIKES = [
@@ -275,6 +276,10 @@ function drawSky(t) {
   radial(c, 520, 1990, 900, [[0, 'rgba(124,136,255,.2)'], [0.5, 'rgba(124,136,255,.06)'], [1, 'rgba(124,136,255,0)']], 0.45);
   c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
   c.drawImage(cloudDark, off, 0, cw * CS, ch * CS);
+  // низ кадру темніший – під підпис і кнопки застосунку (до ударів, щоб блискавка лишалась яскравою)
+  const v = c.createLinearGradient(0, 1300, 0, H);
+  v.addColorStop(0, 'rgba(5,6,11,0)'); v.addColorStop(1, 'rgba(5,6,11,.5)');
+  c.fillStyle = v; c.fillRect(0, 1300, W, H - 1300);
 
   for (const s of STRIKES) {
     const st = inten(s, t);
@@ -314,10 +319,6 @@ function drawSky(t) {
   }
   c.globalCompositeOperation = 'source-over';
 
-  // низ кадру темніший – під підпис і кнопки застосунку
-  const v = c.createLinearGradient(0, 1300, 0, H);
-  v.addColorStop(0, 'rgba(5,6,11,0)'); v.addColorStop(1, 'rgba(5,6,11,.5)');
-  c.fillStyle = v; c.fillRect(0, 1300, W, H - 1300);
   // зерно, щокадру зі зсувом
   const gx = (frame * 73) % 256, gy = (frame * 151) % 256;
   c.save(); c.translate(-gx, -gy); c.fillStyle = c.createPattern(grain, 'repeat'); c.fillRect(0, 0, W + 256, H + 256); c.restore();
@@ -445,9 +446,11 @@ function fitPrice() {
   priceInk = ink(fs);
   node.style.marginLeft = (-priceInk).toFixed(1) + 'px';
 }
-function fitRows() {
-  const oneLine = () => el.rows.every((r) => { const n = r.querySelector('.n'); return n.offsetHeight < parseFloat(getComputedStyle(n).lineHeight) * 1.5; });
-  for (let fs = 60; !oneLine() && fs > 44; fs -= 2) el.prices.forEach((p) => { p.style.fontSize = fs + 'px'; });
+function fitRows() {   // довга ціна: спершу зменшуємо ціни (до 42 px), потім назви (до 38 px) – доки кожна назва не стане в один рядок
+  const names = el.rows.map((r) => r.querySelector('.n'));
+  const oneLine = () => names.every((n) => n.offsetHeight < parseFloat(getComputedStyle(n).lineHeight) * 1.5);
+  for (let fs = 60; !oneLine() && fs > 42; fs -= 2) el.prices.forEach((p) => { p.style.fontSize = (fs - 2) + 'px'; });
+  for (let fs = 45; !oneLine() && fs > 38; fs -= 1) names.forEach((n) => { n.style.fontSize = (fs - 1) + 'px'; });
 }
 
 /* ---------- Керування ---------- */
@@ -455,8 +458,10 @@ function seek(t) { t = clamp(t, 0, DUR); drawSky(t); drawFx(t); dom(t); }
 
 async function init() {
   const sample = qa('.safe *').map((n) => n.textContent).join(' ');
-  await Promise.all([400, 500, 600].map((w) => document.fonts.load(w + ' 48px ' + FONT, sample)));
-  await document.fonts.ready;
+  let fontOk = true;
+  try { await Promise.all([400, 500, 600].map((w) => document.fonts.load(w + ' 48px ' + FONT, sample))); await document.fonts.ready; } catch (e) { fontOk = false; }
+  // check() повертає true і для неоголошеної родини, тому шукаємо завантажені файли саме цієї
+  fontOk = fontOk && Array.from(document.fonts).filter((f) => f.family.replace(/['"]/g, '') === 'Geologica Variable' && f.status === 'loaded').length >= 2;
   el = {
     s1: q('#s1'), s2: q('#s2'), s3: q('#s3'), s4: q('#s4'),
     label: q('#s1-label'), price: q('#price'), chip: q('#s1-chip'),
@@ -468,7 +473,7 @@ async function init() {
   SCENES.forEach((sc) => { const b = box(el[sc.id]); sc.origin = [b.x, b.y + b.h / 2]; });   // transform-origin сцени: 0 50%
   dots = qa('.step .dot').map((d) => pt(d, 0.5, 0.5));
   buildClouds(); buildGrain(); buildStrikes();
-  window.PROMO = { W, H, DUR, FPS, T, priceInk, fontOk: document.fonts.check('600 48px ' + FONT, 'Сайт $100') };
+  window.PROMO = { W, H, DUR, FPS, T, priceInk, fontOk };
   seek(0);
   if (!RENDER) preview();
   return true;

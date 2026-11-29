@@ -16,6 +16,8 @@ const outDir = path.join(__dirname, '..', 'out');
 const out = path.join(outDir, 'stormclick-promo-a.mp4');
 const audio = path.join(outDir, 'audio.wav');
 const fail = (msg) => { console.error('Помилка: ' + msg); process.exit(1); };
+// відбиток вихідників: check.cjs порівнює його з записаним у mp4 і бачить, що файл зібрано з іншої сцени
+const { sceneHash } = require('./scenehash.cjs');
 
 (async () => {
   fs.mkdirSync(outDir, { recursive: true });
@@ -57,7 +59,7 @@ const fail = (msg) => { console.error('Помилка: ' + msg); process.exit(1)
     '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', '-color_range', 'tv',
     '-r', String(FPS), '-g', String(FPS),
     ...(noAudio ? [] : ['-c:a', 'aac', '-b:a', '192k', '-ar', '48000']),
-    '-t', String(DUR), '-movflags', '+faststart', out,
+    '-t', String(DUR), '-metadata', 'comment=scene:' + sceneHash(), '-movflags', '+faststart', out,
   ], { stdio: ['pipe', 'inherit', 'inherit'] });
   const done = new Promise((res, rej) => ff.on('close', (code) => (code === 0 ? res() : rej(new Error('ffmpeg: код ' + code)))));
 
