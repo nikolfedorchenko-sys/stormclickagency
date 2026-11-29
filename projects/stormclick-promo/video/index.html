@@ -7,14 +7,14 @@
 <link rel="stylesheet" href="promo.css">
 </head>
 <body>
-<!-- Сцена 1080×1920. Стан кадру залежить лише від часу: window.seek(t). Рендер – render.cjs. -->
+<!-- Сцена 1080×1920. Стан кадру залежить лише від часу: window.seek(t). Розклад – timeline.js, рендер – render.cjs.
+     Ціни й терміни – з сайту (src/pricing.js, src/i18n.js); check.cjs звіряє їх із сайтом. -->
 <div id="stage">
-  <div id="cam">
     <canvas id="sky" width="1080" height="1920"></canvas>
 
     <div class="safe">
       <div class="logo d">
-        <svg viewBox="0 0 100 140" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6d8bff"/><stop offset="1" stop-color="#9b6bff"/></linearGradient></defs><path d="M58 0 12 78h32L30 140l60-88H57L76 0z" fill="url(#lg)"/></svg>
+        <svg viewBox="0 0 100 140" aria-hidden="true"><path d="M58 0 12 78h32L30 140l60-88H57L76 0z" fill="#7C88FF"/></svg>
         StormClick
       </div>
 
@@ -40,10 +40,10 @@
       <section class="scene" id="s3">
         <h2 class="title h78 d" id="s3-h">Чому так дешево?</h2>
         <ol class="steps" id="steps">
-          <li class="step glass"><i class="dot"></i><b>Задача</b><span>люди ставлять завдання</span></li>
-          <li class="step glass"><i class="dot"></i><b>ШІ</b><span>генерує структуру, тексти й код</span></li>
-          <li class="step glass"><i class="dot"></i><b>Людина</b><span>збирає, перевіряє і доводить до ладу</span></li>
-          <li class="step glass"><i class="dot"></i><b>Результат</b><span>за який відповідаємо ми</span></li>
+          <li class="step glass"><i class="dot"></i><b>Задача</b><span>ставлять люди</span></li>
+          <li class="step glass"><i class="dot"></i><b>ШІ</b><span>генерує тексти й код</span></li>
+          <li class="step glass"><i class="dot"></i><b>Людина</b><span>перевіряє і доводить до ладу</span></li>
+          <li class="step glass"><i class="dot"></i><b>Результат</b><span>за нього відповідаємо ми</span></li>
         </ol>
       </section>
 
@@ -60,8 +60,8 @@
     </div>
 
     <canvas id="fx" width="1080" height="1920"></canvas>
-  </div>
 </div>
+<script src="timeline.js"></script>
 <script src="promo.js"></script>
 </body>
 </html>

@@ -1,153 +1,241 @@
-// Самоперевірка ролика за критеріями з ../tz.md. Пише звіт у ../out/check.md.
+// Самоперевірка ролика за критеріями з ../tz.md. Пише звіт у ../out/check.md і повертає код 1, якщо щось не так.
 //   node check.cjs
-// Перевіряє сцену (безпечна зона, розмір тексту, ціни, тексти) і готовий файл (параметри, спалахи, звук).
+// Перевіряє сцену (зони, розмір і час читання тексту, факти проти сайту, мову) і готовий mp4
+// (параметри, чи він зібраний саме з цієї сцени, спалахи, контраст, звук).
+// Кожна перевірка відмовляє, якщо їй нема чого міряти: «нічого не знайшов» – це «ні», а не «так».
 const { chromium } = require('playwright');
-const { execFileSync, spawnSync } = require('child_process');
+const { spawnSync } = require('child_process');
 const path = require('path');
 const fs = require('fs');
+const os = require('os');
 
 const root = path.join(__dirname, '..');
+const repo = path.join(root, '..', '..');
+const site = path.join(root, '..', 'stormclick-site', 'site');
 const mp4 = path.join(root, 'out', 'stormclick-promo-a.mp4');
-const SAFE = { l: 1080 * 0.06, r: 1080 * 0.94, t: 1920 * 0.14, b: 1920 * 0.65 };
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'promo-check-'));
+const tlSrc = fs.readFileSync(path.join(__dirname, 'timeline.js'), 'utf8');
+const TL = JSON.parse(tlSrc.slice(tlSrc.indexOf('= {') + 2, tlSrc.lastIndexOf('}') + 1));
+const FPS = TL.fps, N = TL.frames, DUR = N / FPS, W = 1080, H = 1920;
+// безпечна зона: 14% згори, 35% знизу, 6% ліворуч, 12% праворуч (колонка кнопок TikTok)
+const SAFE = { l: W * 0.06, r: W * 0.88, t: H * 0.14, b: H * 0.65 };
+const CALM = [45, 190, 320, 430];        // спокійні кадри для контрасту
+const MATCH = [20, 150, 300, 420];       // кадри для звірки mp4 зі сценою
+
 const rows = [];
-const add = (n, name, ok, detail) => rows.push({ n, name, ok, detail });
-const sh = (cmd, args) => { const r = spawnSync(cmd, args, { encoding: 'utf8', maxBuffer: 1 << 28 }); return (r.stdout || '') + (r.stderr || ''); };
+const add = (n, name, ok, detail) => rows.push({ n, name, ok: !!ok, detail });
+const run = (cmd, args, opt) => spawnSync(cmd, args, Object.assign({ encoding: 'utf8', maxBuffer: 1 << 29 }, opt));
+const text = (r) => (r.stdout || '') + (r.stderr || '');
+const nbsp = (s) => s.replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim();
+const lum = (r, g, b) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
 
 (async () => {
-  /* ---------- сцена ---------- */
-  const browser = await chromium.launch();
-  const page = await browser.newPage({ viewport: { width: 1080, height: 1920 } });
+  /* ================= сцена ================= */
+  const browser = await chromium.launch({ args: ['--force-color-profile=srgb', '--font-render-hinting=none'] });
+  const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
   await page.goto('file://' + path.join(__dirname, 'index.html') + '?render=1');
   await page.evaluate(() => window.ready);
-  const scene = await page.evaluate((SAFE) => {
+  const fontOk = await page.evaluate(() => window.PROMO && window.PROMO.fontOk);
+  add(0, 'Сцена відкривається без помилок, шрифт завантажено', !errors.length && fontOk, errors.length ? errors.join('; ') : fontOk ? 'помилок немає, Geologica на місці' : 'Geologica не завантажилась');
+
+  const scene = await page.evaluate(({ SAFE, N, FPS }) => {
     const TEXT = '.logo, .label, #price, .chip, .ln, .row .n, .row .t, .row .p, .fine, #s3-h, .step b, .step span, #btn, .url';
     const nodes = Array.from(document.querySelectorAll(TEXT));
-    const visible = (n) => { let o = 1; for (let e = n; e && e.id !== 'stage'; e = e.parentElement) { const cs = getComputedStyle(e); if (cs.visibility === 'hidden') return 0; o *= parseFloat(cs.opacity); } return o; };
-    const out = { worst: 0, worstAt: null, minFont: 1e9, minFontEl: '', urlFrom: null, priceFrom: null, overflow: [] };
-    // розмір тексту
-    for (const n of document.querySelectorAll(TEXT + ', .row .p small')) { const f = parseFloat(getComputedStyle(n).fontSize); if (f < out.minFont) { out.minFont = f; out.minFontEl = n.className || n.id || n.tagName; } }
-    // сцени не переповнені (рахуємо за розкладкою, без трансформацій анімації)
-    for (const s of document.querySelectorAll('.scene')) {
-      const kids = Array.from(s.children), first = kids[0], last = kids[kids.length - 1];
-      const h = last.offsetTop + last.offsetHeight - first.offsetTop;
-      out.heights = (out.heights || []).concat(s.id + ' ' + h + '/' + s.clientHeight);
+    const q = (s) => document.querySelector(s), all = (s) => Array.from(document.querySelectorAll(s));
+    const tx = (n) => n.textContent.replace(/\s+/g, ' ').trim();
+    const vis = (n) => { let o = 1; for (let e = n; e && e.id !== 'stage'; e = e.parentElement) { const cs = getComputedStyle(e); if (cs.visibility === 'hidden') return 0; o *= parseFloat(cs.opacity); } return o; };
+    // групи тексту, які людина читає як одне ціле
+    const groups = [['підпис гачка', [q('#s1-label')]], ['ціна гачка', [q('#price')]], ['термін гачка', [q('#s1-chip')]], ['заголовок табло', all('#s2 .ln')]]
+      .concat(all('.row').map((r, i) => ['рядок табло ' + (i + 1), [r.querySelector('.n'), r.querySelector('.p'), r.querySelector('.t')]]))
+      .concat([['примітка про ціни', [q('#s2-note')]], ['заголовок «Чому»', [q('#s3-h')]]])
+      .concat(all('.step').map((s, i) => ['крок ' + (i + 1), [s.querySelector('b'), s.querySelector('span')]]))
+      .concat([['заголовок заклику', all('#s4 .ln')], ['кнопка', [q('#btn')]], ['примітка заклику', [q('#s4-note')]], ['адреса', [q('#url')]]])
+      .map(([name, ns]) => ({ name, ns, chars: ns.map(tx).join(' ').length, frames: 0, first: null }));
+    const out = { worst: 0, worstAt: '', minFont: 1e9, minFontAt: '', heights: [], overflow: [] };
+    const ink = window.PROMO.priceInk || 0;
+
+    for (const s of all('.scene')) {      // сцена вміщається у відведене місце (за розкладкою, без трансформацій)
+      const kids = Array.from(s.children), first = kids[0], last = kids[kids.length - 1], h = last.offsetTop + last.offsetHeight - first.offsetTop;
+      out.heights.push(s.id + ' ' + h + '/' + s.clientHeight);
       if (first.offsetTop < 0 || last.offsetTop + last.offsetHeight > s.clientHeight) out.overflow.push(s.id + ': ' + h + ' > ' + s.clientHeight);
     }
-    // кожен кадр: видимий текст – у безпечній зоні
-    for (let f = 0; f < 450; f++) {
-      const t = f / 30; window.seek(t);
+    for (let f = 0; f < N; f++) {
+      const t = f / FPS; window.seek(t);
       for (const n of nodes) {
-        if (visible(n) < 0.05) continue;
+        if (vis(n) < 0.05) continue;
+        const scale = n.offsetHeight ? n.getBoundingClientRect().height / n.offsetHeight : 1;
+        const fs = parseFloat(getComputedStyle(n).fontSize) * scale;       // розмір у кадрі, з масштабом сцени
+        if (fs < out.minFont) { out.minFont = fs; out.minFontAt = (n.id || n.className || n.parentElement.className + ' ' + n.tagName.toLowerCase()) + ' @ ' + t.toFixed(2) + ' с'; }
+        for (const sm of n.querySelectorAll('small')) { const f2 = parseFloat(getComputedStyle(sm).fontSize) * scale; if (f2 < out.minFont) { out.minFont = f2; out.minFontAt = 'small @ ' + t.toFixed(2) + ' с'; } }
         const range = document.createRange(); range.selectNodeContents(n);
         for (const r of range.getClientRects()) {
           if (r.width < 1) continue;
-          const over = Math.max(SAFE.l - r.left, r.right - SAFE.r, SAFE.t - r.top, r.bottom - SAFE.b);
+          const left = n.id === 'price' ? r.left + ink * scale : r.left;     // у ціни рахуємо від краю знака, не від поля літери
+          const over = Math.max(SAFE.l - left, r.right - SAFE.r, SAFE.t - r.top, r.bottom - SAFE.b);
           if (over > out.worst) { out.worst = over; out.worstAt = (n.id || n.className) + ' @ ' + t.toFixed(2) + ' с'; }
         }
       }
-      if (out.priceFrom === null && visible(document.querySelector('#price')) > 0.9) out.priceFrom = t;
-      if (out.urlFrom === null && visible(document.querySelector('#url')) > 0.9) out.urlFrom = t;
+      for (const g of groups) if (Math.min(...g.ns.map(vis)) >= 0.9) { g.frames++; if (g.first === null) g.first = t; }
     }
-    // контраст у спокійних кадрах: колір тексту проти найсвітлішого фону під ним (95-й перцентиль).
-    // Фон беремо з полотна неба; для скла, плашки й кнопки – з накладеною поверхнею.
-    const lum = (r, g, b) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
-    const sky = document.querySelector('#sky').getContext('2d');
-    out.contrast = { min: 99, at: '' };
-    for (const t of [1.4, 6.4, 10.5, 14.0]) {
-      window.seek(t);
-      for (const n of document.querySelectorAll(TEXT + ', .row .p small')) {
-        if (visible(n) < 0.95) continue;
-        const r = n.getBoundingClientRect(), x = Math.max(0, Math.floor(r.left)), y = Math.max(0, Math.floor(r.top));
-        const w = Math.min(1080 - x, Math.ceil(r.width)), h = Math.min(1920 - y, Math.ceil(r.height));
-        if (w < 2 || h < 2) continue;
-        const tc = getComputedStyle(n).color.match(/[\d.]+/g).map(Number), lt = lum(tc[0], tc[1], tc[2]);
-        let lb;
-        if (n.closest('#btn')) lb = Math.min(lum(0xA4, 0xAC, 0xFF), lum(0x7C, 0x88, 0xFF));   // темний текст на кнопці: гірший випадок – темніший край
-        else {
-          const surf = n.closest('.glass') ? [34, 38, 66, 0.62] : n.closest('.chip') ? [14, 16, 24, 0.74] : null;
-          const d = sky.getImageData(x, y, w, h).data, ls = [];
-          for (let i = 0; i < d.length; i += 16) {
-            let R = d[i], G = d[i + 1], B = d[i + 2];
-            if (surf) { R = R * (1 - surf[3]) + surf[0] * surf[3]; G = G * (1 - surf[3]) + surf[1] * surf[3]; B = B * (1 - surf[3]) + surf[2] * surf[3]; }
-            ls.push(lum(R, G, B));
-          }
-          ls.sort((p, q) => p - q); lb = ls[Math.floor(ls.length * 0.95)];
-        }
-        const cr = (Math.max(lt, lb) + 0.05) / (Math.min(lt, lb) + 0.05);
-        if (cr < out.contrast.min) out.contrast = { min: cr, at: (n.id || n.className || n.tagName) + ' @ ' + t + ' с' };
-      }
-    }
-    out.texts = nodes.map((n) => n.textContent.replace(/\s+/g, ' ').trim());
-    out.rows = Array.from(document.querySelectorAll('.row')).map((r) => ['.n', '.p', '.t'].map((q) => r.querySelector(q).textContent.replace(/\s+/g, ' ').trim()));
+    out.groups = groups.map((g) => ({ name: g.name, chars: g.chars, sec: g.frames / FPS, first: g.first }));
+    out.t = { label: tx(q('#s1-label')), price: tx(q('#price')), chip: tx(q('#s1-chip')), l1: tx(q('#s2-l1')), l2: tx(q('#s2-l2')),
+      rows: all('.row').map((r) => ['.n', '.p', '.t'].map((s) => tx(r.querySelector(s)))), note2: tx(q('#s2-note')), h3: tx(q('#s3-h')),
+      steps: all('.step').map((s) => [tx(s.querySelector('b')), tx(s.querySelector('span'))]), cta: all('#s4 .ln').map(tx).join(' '), btn: tx(q('#btn')), note4: tx(q('#s4-note')), url: tx(q('#url')) };
+    out.texts = nodes.map(tx);
     return out;
-  }, SAFE);
-  await browser.close();
+  }, { SAFE, N, FPS });
 
-  add(2, 'Текст у безпечній зоні', scene.worst <= 0.5, scene.worst <= 0.5 ? 'усі 450 кадрів, жоден рядок не виходить за 14% / 35% / 6%' : 'виліт ' + scene.worst.toFixed(1) + ' px: ' + scene.worstAt);
+  add(2, 'Текст у безпечній зоні', scene.worst <= 0.5, scene.worst <= 0.5 ? 'усі ' + N + ' кадрів: жоден рядок не виходить за 14% згори, 35% знизу, 6% ліворуч і 12% праворуч' : 'виліт ' + scene.worst.toFixed(1) + ' px: ' + scene.worstAt);
   add(2, 'Сцени вміщаються в зону', !scene.overflow.length, scene.overflow.length ? scene.overflow.join('; ') : 'висота вмісту / місце, px: ' + scene.heights.join(', '));
 
-  // ціни й терміни – з прайсу сайту
-  const pricing = fs.readFileSync(path.join(root, '..', 'stormclick-site', 'site', 'src', 'pricing.js'), 'utf8');
-  const proofSrc = fs.readFileSync(path.join(root, '..', 'stormclick-site', 'site', 'index.html'), 'utf8');
-  const norm = (s) => s.replace(/\u00a0/g, ' ');
-  const want = [['$100', 'кілька годин'], ['від $150', 'від години'], ['від $1 000', '2–3 дні']];
-  const priceOk = scene.rows.every((r, i) => norm(r[1]) === want[i][0] && r[2] === want[i][1]) &&
-    pricing.includes("'$100', 'кілька годин'") && pricing.includes("'від $1 000', '2–3 дні'") && /від<\/small> \$150/.test(proofSrc) && proofSrc.includes('від години');
-  add(3, 'Ціни й терміни як на сайті', priceOk, scene.rows.map((r) => norm(r.join(' · '))).join(' | '));
-
-  add(4, 'Найменший текст ≥ 36 px', scene.minFont >= 36, scene.minFont + ' px (' + scene.minFontEl + ')');
-
-  add(5, 'Контраст тексту ≥ 4,5:1', scene.contrast.min >= 4.5, 'найменший – ' + scene.contrast.min.toFixed(1) + ':1 (' + scene.contrast.at + ')');
-
-  const urlHold = 15 - scene.urlFrom;
-  add(6, 'Ціна в першу секунду, адреса ≥ 2,5 с', scene.priceFrom <= 1 && urlHold >= 2.5, 'ціна з ' + scene.priceFrom.toFixed(2) + ' с; адреса стоїть ' + urlHold.toFixed(2) + ' с');
-
-  // тексти: тире, стоп-слова, звертання
-  const all = scene.texts.join(' \n ');
-  const stop = ['унікальн', 'якісн', 'індивідуальн', 'команда професіоналів', 'найкращ', 'лідер', 'гарантуємо', 'інноваційн', 'революційн'];
-  const bad = stop.filter((w) => all.toLowerCase().includes(w));
-  const vy = /(^|[^а-яіїєґ])(ви|вас|вам|ваш\S*|назвіть)([^а-яіїєґ]|$)/i.test(all);
-  add(9, 'Тексти: «ти», коротке тире, без стоп-слів', !all.includes('—') && !bad.length && !vy, (all.includes('—') ? 'є довге тире; ' : '') + (bad.length ? 'стоп-слова: ' + bad.join(', ') + '; ' : '') + (vy ? 'є звертання на «ви»; ' : '') || 'довгих тире, стоп-слів і «ви» немає');
-
-  /* ---------- файл ---------- */
-  if (!fs.existsSync(mp4)) { add(1, 'Файл mp4', false, 'немає – спершу node render.cjs'); return report(); }
-  const probe = JSON.parse(execFileSync('ffprobe', ['-v', 'error', '-show_streams', '-show_format', '-of', 'json', mp4], { encoding: 'utf8' }));
-  const v = probe.streams.find((s) => s.codec_type === 'video'), a = probe.streams.find((s) => s.codec_type === 'audio');
-  const mb = probe.format.size / 1048576, dur = parseFloat(probe.format.duration);
-  const fileOk = v.codec_name === 'h264' && v.width === 1080 && v.height === 1920 && v.r_frame_rate === '30/1' && a && a.codec_name === 'aac' && Math.abs(dur - 15) < 0.05 && mb <= 30;
-  add(1, 'Файл mp4', fileOk, v.width + '×' + v.height + ', ' + v.r_frame_rate.replace('/1', '') + ' кадрів/с, ' + v.codec_name + (a ? ' + ' + a.codec_name : ', без звуку') + ', ' + dur.toFixed(2) + ' с, ' + mb.toFixed(1) + ' МБ');
-
-  // спалахи: середня яскравість кожного кадру; спалах – підйом і спад щонайменше на 10% шкали (WCAG 2.3.1)
-  const stats = sh('ffmpeg', ['-hide_banner', '-nostats', '-i', mp4, '-vf', 'signalstats,metadata=print:key=lavfi.signalstats.YAVG', '-an', '-f', 'null', '-']);
-  const y = (stats.match(/YAVG=([\d.]+)/g) || []).map((s) => parseFloat(s.slice(5)) / 255);
-  let flashes = [], dir = 0, ext = y[0];
-  for (let i = 1; i < y.length; i++) {
-    if (dir <= 0 && y[i] - ext >= 0.1) { flashes.push(i / 30); dir = 1; ext = y[i]; }
-    else if (dir >= 0 && ext - y[i] >= 0.1) { dir = -1; ext = y[i]; }
-    else if ((dir >= 0 && y[i] > ext) || (dir <= 0 && y[i] < ext)) ext = y[i];
+  /* ---- факти: кожен текст кадру проти джерел сайту ---- */
+  const pricing = fs.readFileSync(path.join(site, 'src', 'pricing.js'), 'utf8');
+  const i18n = fs.readFileSync(path.join(site, 'src', 'i18n.js'), 'utf8');
+  const item = (id) => { const m = pricing.match(new RegExp("id: '" + id + "', uk: \\[(.*?)\\], en:")); return m ? Array.from(m[1].matchAll(/'((?:[^'\\]|\\.)*)'/g)).map((x) => x[1].replace(/\\'/g, "'")) : null; };
+  const key = (k) => { const m = i18n.match(new RegExp("'" + k.replace('.', '\\.') + "': '((?:[^'\\\\]|\\\\.)*)'")); return m ? m[1].replace(/\\'/g, "'").replace(/\\u00A0/g, ' ') : null; };
+  const digits = (s) => nbsp(s).replace(/(\d) (?=\d)/g, '$1');      // «$1 000» і «$1000» – одна ціна
+  const siteItem = item('site'), crm = item('crm'), T = scene.t, miss = [];
+  let checked = 0;
+  const eq = (what, got, want, cmp) => { checked++; if (want == null) miss.push(what + ': на сайті не знайдено'); else if (!(cmp || ((a, b) => nbsp(a) === nbsp(b)))(got, want)) miss.push(what + ': у кадрі «' + nbsp(got) + '», на сайті «' + want + '»'); };
+  const sameNum = (a, b) => digits(a) === digits(b);
+  if (!siteItem || !crm) miss.push('pricing.js: не знайдено послуги site або crm');
+  else {
+    eq('підпис гачка', T.label.toLowerCase(), key('f1.label'));
+    eq('ціна гачка', T.price, siteItem[2], sameNum); eq('термін гачка', T.chip, siteItem[3]);
+    eq('заголовок, рядок 1', T.l1, key('hero.title1')); eq('заголовок, рядок 2', T.l2, key('hero.title2'));
+    eq('рядок 1, назва', T.rows[0][0], siteItem[0]); eq('рядок 1, ціна', T.rows[0][1], siteItem[2], sameNum); eq('рядок 1, термін', T.rows[0][2], siteItem[3]);
+    eq('рядок 2, назва', T.rows[1][0], key('proof.bot')); eq('рядок 2, ціна', T.rows[1][1], key('s2.price'), sameNum); eq('рядок 2, термін', T.rows[1][2], key('s2.time'));
+    eq('рядок 3, назва', T.rows[2][0], crm[0].replace('ваш', 'твій')); eq('рядок 3, ціна', T.rows[2][1], crm[2], sameNum); eq('рядок 3, термін', T.rows[2][2], crm[3]);
+    ['flow.task', 'flow.ai', 'flow.human', 'flow.done'].forEach((k, i) => eq('крок ' + (i + 1), T.steps[i][0], key(k)));
+    eq('кнопка', T.btn, key('cta.quote'));
+    const note = key('proof.note') || '';
+    if (!note.includes('Ціни орієнтовні') || !T.note2.includes('Ціни орієнтовні')) miss.push('примітка «Ціни орієнтовні» не збігається з сайтом');
+    if (!note.includes('15 хвилин') || !T.note4.includes('15 хвилин') || !/безкоштовно/i.test(note) || !/безкоштовно/i.test(T.note4)) miss.push('«безкоштовно, 15 хвилин» не збігається з приміткою сайту');
+    if (!fs.readFileSync(path.join(repo, 'agency', 'backlog.md'), 'utf8').includes(T.url)) miss.push('адреси ' + T.url + ' немає в agency/backlog.md');
   }
-  let maxPerSec = 0;
-  for (const f of flashes) maxPerSec = Math.max(maxPerSec, flashes.filter((g) => g >= f && g < f + 1).length);
-  add(8, 'Спалахів не більше 3 на секунду', maxPerSec <= 3, 'найбільше за секунду: ' + maxPerSec + '; усього спалахів на весь кадр: ' + flashes.length + '; найяскравіший кадр – ' + (Math.max(...y) * 100).toFixed(0) + '% шкали');
+  add(3, 'Ціни, терміни й назви як на сайті', !miss.length, miss.length ? miss.join('; ') : checked + ' текстів звірено з pricing.js та i18n.js сайту, ще примітки й адресу: ' + T.rows.map((r) => nbsp(r.join(' · '))).join(' | '));
+
+  add(4, 'Найменший текст у кадрі ≥ 36 px', scene.minFont >= 36, scene.minFont.toFixed(1) + ' px (' + scene.minFontAt + '), з урахуванням масштабу сцени');
+
+  /* ---- час на екрані і швидкість читання ---- */
+  const g = (name) => scene.groups.find((x) => x.name === name);
+  const price = g('ціна гачка'), url = g('адреса');
+  add(6, 'Ціна в першу секунду, адреса ≥ 2,5 с', price.first !== null && price.first <= 1 && url.first !== null && url.sec >= 2.5,
+    (price.first === null ? 'ціна не з\'являється' : 'ціна з ' + price.first.toFixed(2) + ' с') + '; ' + (url.first === null ? 'адреса не з\'являється' : 'адреса стоїть ' + url.sec.toFixed(2) + ' с'));
+  const slow = scene.groups.map((x) => Object.assign(x, { cps: x.sec > 0 ? x.chars / x.sec : Infinity }));
+  const fast = slow.filter((x) => x.cps > 20), top = slow.slice().sort((a, b) => b.cps - a.cps)[0];
+  add(12, 'Кожен текст читається не швидше 20 знаків/с', !fast.length, fast.length ? fast.map((x) => x.name + ': ' + (x.sec ? x.cps.toFixed(0) + ' зн/с за ' + x.sec.toFixed(1) + ' с' : 'не з\'являється')).join('; ')
+    : 'найшвидший – ' + top.name + ': ' + top.chars + ' знаків за ' + top.sec.toFixed(1) + ' с (' + top.cps.toFixed(0) + ' зн/с)');
+
+  /* ---- мова: стоп-лист агенції, тире, звертання ---- */
+  const allText = scene.texts.join(' \n ').toLowerCase();
+  const tokens = allText.split(/[^a-zа-яіїєґ']+/).filter(Boolean);
+  const stopMd = fs.readFileSync(path.join(repo, 'agency', 'stop-list.md'), 'utf8').split(/^## 5\./m)[0];     // розділи 1–4: штампи, порожні слова, канцелярит, кальки
+  const phrases = new Set();
+  for (const line of stopMd.split('\n')) {
+    const m = line.match(/^\|([^|]+)\|[^|]+\|\s*$/);
+    if (!m || /^[\s-]+$/.test(m[1]) || /Не так/.test(m[1])) continue;
+    const cell = m[1], quoted = Array.from(cell.matchAll(/«([^»]+)»/g)).map((x) => x[1]);
+    for (let p of quoted.length ? quoted : cell.split(',')) { p = p.replace(/\([^)]*\)/g, '').replace(/[….]+/g, '').toLowerCase().trim(); if (p.length >= 4) phrases.add(p); }
+  }
+  const hits = Array.from(phrases).filter((p) => (p.includes(' ') ? allText.includes(p) : p.length >= 7 ? tokens.some((w) => w.startsWith(p.slice(0, -2))) : tokens.includes(p)));
+  const vy = tokens.filter((w) => /^(ви|вас|вам|вами|ваш|ваша|ваше|ваші|вашого|вашої|вашому|вашій|вашим|вашими|ваших|вашу)$/.test(w) || (w.length >= 5 && /(іть|їть|йте|ьте|жте|вте|ніть)$/.test(w)));
+  const langOk = phrases.size > 20 && !allText.includes('—') && !hits.length && !vy.length;
+  add(9, 'Тексти: «ти», коротке тире, без стоп-листа', langOk, phrases.size <= 20 ? 'стоп-лист не прочитався (' + phrases.size + ' фраз)'
+    : [allText.includes('—') ? 'є довге тире' : '', hits.length ? 'зі стоп-листа: ' + hits.join(', ') : '', vy.length ? 'звертання на «ви»: ' + vy.join(', ') : ''].filter(Boolean).join('; ')
+      || 'звірено з ' + phrases.size + ' фразами agency/stop-list.md; довгих тире і звертання на «ви» немає (пошук простий – мову ще дивиться рецензент)');
+
+  /* ---- кадри сцени для звірки з mp4 і контрасту ---- */
+  const shot = async (n, file) => { await page.evaluate((t) => window.seek(t), n / FPS); await page.screenshot({ path: file, type: 'png' }); };
+  for (const n of MATCH) await shot(n, path.join(tmp, 's' + n + '.png'));
+  // контраст: прямокутники й кольори тексту, потім той самий кадр без тексту – справжній фон під літерами
+  const TEXTSEL = '.logo, .label, #price, .chip, .ln, .row .n, .row .t, .row .p, .row .p small, .fine, #s3-h, .step b, .step span, #btn, .url';
+  const marks = [];
+  for (const n of CALM) {
+    marks.push(await page.evaluate(({ t, sel }) => {
+      window.seek(t);
+      const vis = (n) => { let o = 1; for (let e = n; e && e.id !== 'stage'; e = e.parentElement) { const cs = getComputedStyle(e); if (cs.visibility === 'hidden') return 0; o *= parseFloat(cs.opacity); } return o; };
+      return Array.from(document.querySelectorAll(sel)).filter((n) => vis(n) >= 0.95).map((n) => { const r = n.getBoundingClientRect(); return { name: n.id || n.className || n.tagName, x: r.left, y: r.top, w: r.width, h: r.height, color: getComputedStyle(n).color.match(/[\d.]+/g).map(Number) }; });
+    }, { t: n / FPS, sel: TEXTSEL }));
+  }
+  await page.addStyleTag({ content: '#stage *{color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important}#stage svg{visibility:hidden!important}' });
+  let cmin = { cr: 99, at: '' }, measured = 0;
+  for (let k = 0; k < CALM.length; k++) {
+    const file = path.join(tmp, 'c' + k + '.png'); await shot(CALM[k], file);
+    const raw = run('ffmpeg', ['-loglevel', 'error', '-i', file, '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], { encoding: 'buffer' }).stdout;
+    if (!raw || raw.length !== W * H * 3) continue;
+    for (const m of marks[k]) {
+      const x0 = Math.max(0, Math.floor(m.x)), y0 = Math.max(0, Math.floor(m.y)), x1 = Math.min(W, Math.ceil(m.x + m.w)), y1 = Math.min(H, Math.ceil(m.y + m.h)), ls = [];
+      for (let y = y0; y < y1; y += 2) for (let x = x0; x < x1; x += 2) { const i = (y * W + x) * 3; ls.push(lum(raw[i], raw[i + 1], raw[i + 2])); }
+      if (ls.length < 20) continue;
+      ls.sort((a, b) => a - b);
+      const lt = lum(m.color[0], m.color[1], m.color[2]), lb = lt > 0.4 ? ls[Math.floor(ls.length * 0.95)] : ls[Math.floor(ls.length * 0.05)];   // гірший випадок: світлий фон під світлим текстом
+      const cr = (Math.max(lt, lb) + 0.05) / (Math.min(lt, lb) + 0.05); measured++;
+      if (cr < cmin.cr) cmin = { cr, at: m.name + ', кадр ' + CALM[k] };
+    }
+  }
+  add(5, 'Контраст тексту ≥ 4,5:1', measured >= 20 && cmin.cr >= 4.5, measured < 20 ? 'виміряно лише ' + measured + ' елементів' : 'найменший – ' + cmin.cr.toFixed(1) + ':1 (' + cmin.at + '); виміряно ' + measured + ' елементів у ' + CALM.length + ' спокійних кадрах, фон – зі знімка без тексту');
+  const chromium_v = await browser.version();
+  await browser.close();
+
+  /* ================= файл ================= */
+  if (!fs.existsSync(mp4)) { add(1, 'Файл mp4', false, 'немає – спершу node render.cjs'); return report(chromium_v); }
+  let probe = null; try { probe = JSON.parse(run('ffprobe', ['-v', 'error', '-count_frames', '-show_streams', '-show_format', '-of', 'json', mp4]).stdout); } catch (e) { /* нижче */ }
+  if (!probe || !probe.streams) { add(1, 'Файл mp4', false, 'ffprobe не прочитав файл'); return report(chromium_v); }
+  const v = probe.streams.find((s) => s.codec_type === 'video'), a = probe.streams.find((s) => s.codec_type === 'audio');
+  const mb = probe.format.size / 1048576, dur = parseFloat(probe.format.duration), frames = parseInt(v.nb_read_frames, 10);
+  add(1, 'Файл mp4', v.codec_name === 'h264' && v.width === W && v.height === H && v.r_frame_rate === FPS + '/1' && frames === N && a && a.codec_name === 'aac' && Math.abs(dur - DUR) < 0.05 && mb <= 30,
+    v.width + '×' + v.height + ', ' + v.r_frame_rate.replace('/1', '') + ' кадрів/с, ' + frames + ' кадрів, ' + v.codec_name + (a ? ' + ' + a.codec_name : ', без звуку') + ', ' + dur.toFixed(2) + ' с, ' + mb.toFixed(1) + ' МБ');
+
+  // mp4 зібрано саме з цієї сцени: свіжі кадри сцени проти кадрів файлу
+  const ps = [];
+  for (const n of MATCH) {
+    const f = path.join(tmp, 'm' + n + '.png');
+    run('ffmpeg', ['-y', '-loglevel', 'error', '-i', mp4, '-vf', 'select=eq(n\\,' + n + ')', '-frames:v', '1', f]);
+    const m = text(run('ffmpeg', ['-hide_banner', '-i', path.join(tmp, 's' + n + '.png'), '-i', f, '-lavfi', 'psnr', '-f', 'null', '-'])).match(/average:([\d.]+|inf)/);
+    ps.push(m ? (m[1] === 'inf' ? 99 : parseFloat(m[1])) : 0);
+  }
+  add(1, 'mp4 зібрано з поточної сцени', ps.length === MATCH.length && Math.min(...ps) >= 32, 'збіг кадрів ' + MATCH.join(', ') + ': ' + ps.map((p) => p.toFixed(1)).join(' / ') + ' дБ (поріг 32)' + (Math.min(...ps) < 32 ? ' – сцену змінено після рендеру, запусти node render.cjs' : ''));
+
+  // спалахи (WCAG 2.3.1): сітка 54×96 блоків у лінійній яскравості; спалах – блок посвітлішав щонайменше на 10% шкали
+  const GW = 54, GH = 96, grid = run('ffmpeg', ['-loglevel', 'error', '-i', mp4, '-vf', 'scale=' + GW + ':' + GH + ':flags=area,format=gray', '-f', 'rawvideo', '-'], { encoding: 'buffer' }).stdout;
+  if (!grid || grid.length !== N * GW * GH) add(8, 'Спалахів не більше 3 на секунду', false, 'не вдалося прочитати ' + N + ' кадрів із файлу');
+  else {
+    const L = (f, i) => Math.pow(Math.min(1, Math.max(0, (grid[f * GW * GH + i] - 16) / 219)), 2.4);
+    const area = [0];
+    for (let f = 1; f < N; f++) { let c = 0; for (let i = 0; i < GW * GH; i++) { let lo = Infinity; for (let b = 1; b <= 3 && f - b >= 0; b++) lo = Math.min(lo, L(f - b, i)); if (L(f, i) - lo >= 0.1) c++; } area.push(c / (GW * GH)); }
+    const onsets = []; for (let f = 1; f < N; f++) if (area[f] >= 0.05 && area[f - 1] < 0.05) onsets.push(f);
+    let perSec = 0; for (const f of onsets) perSec = Math.max(perSec, onsets.filter((x) => x >= f && x < f + FPS).length);
+    add(8, 'Спалахів не більше 3 на секунду', perSec <= 3, 'спалахів площею від 5% кадру: ' + onsets.length + ' (' + onsets.map((f) => (f / FPS).toFixed(2) + ' с').join(', ') + '); найбільше за секунду – ' + perSec + '; найбільша площа – ' + (Math.max(...area) * 100).toFixed(0) + '% кадру');
+  }
 
   // звук
-  if (a) {
-    const eb = sh('ffmpeg', ['-hide_banner', '-nostats', '-i', mp4, '-af', 'ebur128=peak=true', '-vn', '-f', 'null', '-']);
-    const I = parseFloat((eb.match(/I:\s+(-?[\d.]+) LUFS/g) || []).pop().replace(/[^-\d.]/g, ''));
-    const tp = parseFloat((eb.match(/Peak:\s+(-?[\d.]+) dBFS/g) || []).pop().replace(/[^-\d.]/g, ''));
-    const tail = sh('ffmpeg', ['-hide_banner', '-nostats', '-ss', '14.7', '-i', mp4, '-af', 'volumedetect', '-vn', '-f', 'null', '-']);
-    const tailMax = parseFloat((tail.match(/max_volume: (-?[\d.]+|-inf)/) || [0, '-91'])[1]) || -91;
-    add(10, 'Звук: гучність, піки, тиша наприкінці', I >= -16 && I <= -13 && tp <= -1 && tailMax <= -45, I.toFixed(1) + ' LUFS, справжній пік ' + tp.toFixed(1) + ' дБ, остання третина секунди – ' + tailMax.toFixed(0) + ' дБ');
-  } else add(10, 'Звук', false, 'доріжки немає');
+  if (!a) add(10, 'Звук: гучність, піки, тиша наприкінці', false, 'доріжки немає');
+  else {
+    const eb = text(run('ffmpeg', ['-hide_banner', '-nostats', '-i', mp4, '-af', 'ebur128=peak=true', '-vn', '-f', 'null', '-']));
+    const mi = eb.match(/I:\s+(-?[\d.]+) LUFS/g), mp = eb.match(/Peak:\s+(-?[\d.]+) dBFS/g);
+    const tail = text(run('ffmpeg', ['-hide_banner', '-nostats', '-ss', String(DUR - 0.3), '-i', mp4, '-af', 'volumedetect', '-vn', '-f', 'null', '-'])).match(/max_volume: (-?[\d.]+|-inf)/);
+    if (!mi || !mp || !tail) add(10, 'Звук: гучність, піки, тиша наприкінці', false, 'ffmpeg не повернув вимірів');
+    else {
+      const I = parseFloat(mi.pop().replace(/[^-\d.]/g, '')), tp = parseFloat(mp.pop().replace(/[^-\d.]/g, '')), tm = tail[1] === '-inf' ? -120 : parseFloat(tail[1]);
+      add(10, 'Звук: −16…−13 LUFS, пік ≤ −1 дБ, тиша наприкінці', I >= -16 && I <= -13 && tp <= -1 && tm <= -45, I.toFixed(1) + ' LUFS, справжній пік ' + tp.toFixed(1) + ' дБ, останні 0,3 с – ' + tm.toFixed(0) + ' дБ');
+    }
+  }
+  report(chromium_v);
 
-  report();
-  function report() {
+  function report(chromiumVersion) {
     rows.sort((p, q) => p.n - q.n);
+    const ver = (cmd, args) => (text(run(cmd, args)).split('\n')[0] || '').trim();
     const md = ['# Самоперевірка ролика', '', 'Скрипт: `video/check.cjs`. Критерії – з `tz.md`.', '', '| № | Критерій | Результат | Подробиці |', '|---|---|---|---|',
-      ...rows.map((r) => '| ' + r.n + ' | ' + r.name + ' | ' + (r.ok ? 'так' : '**ні**') + ' | ' + r.detail + ' |'), '',
-      'Скрипт не перевіряє критерії 7 (блискавка не лежить на тексті) і 11 (рецензенти) – їх дивляться по кадрах. Як звучить доріжка, скрипт теж не чує: він міряє лише гучність, піки й тишу наприкінці.', ''].join('\n');
+      ...rows.map((r) => '| ' + (r.n || '–') + ' | ' + r.name + ' | ' + (r.ok ? 'так' : '**ні**') + ' | ' + r.detail.replace(/\|/g, '/') + ' |'), '',
+      'Скрипт не перевіряє критерії 7 (блискавка не лежить на тексті) і 11 (рецензенти) – їх дивляться по кадрах. Як звучить доріжка, скрипт не чує: він міряє лише гучність, піки й тишу наприкінці.', '',
+      'Середовище: Chromium ' + chromiumVersion + ', Playwright ' + require('playwright/package.json').version + ', ' + ver('ffmpeg', ['-version']).replace(/ Copyright.*/, '') + ', Node ' + process.version + ', ' + ver('python3', ['-c', 'import sys, numpy; print("Python", sys.version.split()[0], "numpy", numpy.__version__)']) + '.', ''].join('\n');
     fs.writeFileSync(path.join(root, 'out', 'check.md'), md);
     console.log(md);
+    fs.rmSync(tmp, { recursive: true, force: true });
     process.exitCode = rows.every((r) => r.ok) ? 0 : 1;
   }
-})().catch((e) => { console.error(e); process.exit(1); });
+})().catch((e) => { console.error(e); fs.rmSync(tmp, { recursive: true, force: true }); process.exit(1); });
