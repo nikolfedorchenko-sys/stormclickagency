@@ -1,9 +1,10 @@
 // Стан застосунку в пам'яті + запис в IndexedDB. Екрани підписуються на зміни через onChange.
 import { ApiError, type ApiErrorKind, syncPlayer, validNick } from '../core/chesscom';
+import { nickHash } from '../core/owner';
 import { dateKey, gamesBlockDone } from '../core/plan';
 import { applyResult, type PuzzleResult } from '../core/session';
 import type { DayRec, GameRec, Profile, Puzzle, PuzzleProgress } from '../core/types';
-import bundled from '../data/puzzles.json';
+import meta from '../data/puzzles-meta.json';
 import { clearStore, getAll, kvDel, kvGet, kvSet, markDay, putMany, putOne } from '../db/db';
 import { analyzer } from '../engine/analyzer';
 
@@ -23,13 +24,15 @@ interface State {
   days: Map<string, DayRec>;
   progress: Map<string, PuzzleProgress>;
   own: Puzzle[];
+  /** Вшитий набір задач – лише коли нік збігається з власником набору. */
+  bundled: Puzzle[];
   openings: Record<string, number>;
   lessonDone: number;
   sync: SyncState;
 }
 
 export const state: State = {
-  ready: false, profile: null, games: [], days: new Map(), progress: new Map(), own: [], openings: {}, lessonDone: 0,
+  ready: false, profile: null, games: [], days: new Map(), progress: new Map(), own: [], bundled: [], openings: {}, lessonDone: 0,
   sync: { status: 'idle', done: 0, total: 0 },
 };
 
@@ -48,9 +51,34 @@ function changed(): void {
 export const today = () => dateKey(new Date());
 export const todayRec = (): DayRec | undefined => state.days.get(today());
 
-/** Усі задачі: перевірений набір із репозиторію плюс знайдені в нових партіях. */
+/** Усі задачі гравця: знайдені в його партіях плюс вшитий перевірений набір, якщо це власник набору. */
 export function allPuzzles(): Puzzle[] {
-  return [...(bundled as Puzzle[]), ...state.own];
+  return [...state.bundled, ...state.own.filter((p) => !bundledIds.has(p.id))];
+}
+
+let bundledIds = new Set<string>();
+let bundledFor = '';
+
+/**
+ * Вшитий набір зібрано з партій однієї людини. Показуємо його лише їй: порівнюємо SHA-256 ніку з хешем у даних набору.
+ * Сам набір лежить окремим файлом і вантажиться лише для власника.
+ */
+async function refreshBundled(): Promise<void> {
+  const nick = state.profile?.nick.toLowerCase() || '';
+  if (nick === bundledFor) return;
+  bundledFor = nick;
+  let list: Puzzle[] = [];
+  if (nick && meta.owner && (await nickHash(nick)) === meta.owner) {
+    try {
+      list = (await import('../data/puzzles.json')).default as unknown as Puzzle[];
+    } catch {
+      list = [];
+    }
+  }
+  if (bundledFor !== nick) return;
+  state.bundled = list;
+  bundledIds = new Set(list.map((p) => p.id));
+  analyzer.skipIds = bundledIds;
 }
 
 export function findPuzzle(id: string): Puzzle | undefined {
@@ -68,6 +96,7 @@ export async function load(): Promise<void> {
   state.profile = (await kvGet<Profile>('profile')) ?? null;
   state.openings = (await kvGet<Record<string, number>>('openings')) ?? {};
   state.lessonDone = (await kvGet<number>('lessonDone')) ?? 0;
+  await refreshBundled();
   state.ready = true;
   if (state.sync.status === 'error') state.sync = { status: 'idle', done: 0, total: 0 };
   if (wired) {
@@ -118,42 +147,65 @@ export async function lessonFinished(): Promise<void> {
   await closeBlock('lesson');
 }
 
-/** Завантажити партії гравця і запустити розбір нових. Помилки лишаються в state.sync. */
+/**
+ * Завантажити партії гравця і запустити розбір нових. Кожен місяць зберігається одразу:
+ * якщо Chess.com обірве завантаження, уже отримане лишається, а наступна спроба продовжить із того самого місяця.
+ * Помилки лишаються в state.sync.
+ */
 export async function sync(nick: string): Promise<boolean> {
   if (state.sync.status === 'loading') return false;
   if (!validNick(nick)) return false;
-  const other = state.profile && state.profile.nick.toLowerCase() !== nick.trim().toLowerCase();
+  const other = !!state.profile && state.profile.nick.toLowerCase() !== nick.trim().toLowerCase();
   state.sync = { status: 'loading', done: 0, total: 0 };
+  lastNick = nick.trim();
   changed();
-  try {
-    const res = await syncPlayer(nick, other ? null : state.profile, (u) => fetch(u), (done, total) => {
-      state.sync = { status: 'loading', done, total };
-      changed();
-    });
-    if (other) {
-      await analyzer.stop();
-      await clearStore('games');
-      await clearStore('puzzles');
-      state.games = [];
-      state.own = [];
-    }
-    const known = new Map(state.games.map((g) => [g.id, g]));
-    const fresh = res.games.filter((g) => !known.has(g.id));
+  let added = 0;
+  const save = async (games: GameRec[], profile: Profile) => {
+    const known = new Set(state.games.map((g) => g.id));
+    const fresh = games.filter((g) => !known.has(g.id));
     await putMany('games', fresh);
-    state.games = [...state.games, ...fresh].sort((a, b) => b.end - a.end);
-    state.profile = res.profile;
-    await kvSet('profile', res.profile);
-    state.sync = { status: 'idle', done: 0, total: 0, added: fresh.length };
+    await kvSet('profile', profile);
+    added += fresh.length;
+    if (fresh.length) state.games = [...state.games, ...fresh].sort((a, b) => b.end - a.end);
+    state.profile = profile;
+  };
+  try {
+    const res = await syncPlayer(nick, other ? null : state.profile, (u, init) => fetch(u, init), {
+      onStart: async (profile, total) => {
+        if (other) {
+          // нік справді існує – тепер можна прибрати дані попереднього гравця
+          await analyzer.stop();
+          await clearStore('games');
+          await clearStore('puzzles');
+          state.games = [];
+          state.own = [];
+        }
+        await save([], profile);
+        await refreshBundled();
+        state.sync = { status: 'loading', done: 0, total };
+        changed();
+      },
+      onMonth: async (games, profile, done, total) => {
+        await save(games, profile);
+        state.sync = { status: 'loading', done, total };
+        changed();
+      },
+    });
+    await save([], res.profile);
+    state.sync = res.complete ? { status: 'idle', done: 0, total: 0, added } : { status: 'error', error: res.error, done: 0, total: 0, added };
     changed();
-    void analyzer.start();
+    void analyzer.autoResume();
     void checkGamesBlock();
-    return true;
+    return res.complete;
   } catch (e) {
     state.sync = { status: 'error', error: e instanceof ApiError ? e.kind : 'unavailable', done: 0, total: 0 };
     changed();
     return false;
   }
 }
+
+/** Нік з останньої спроби завантаження – для кнопки «Спробувати ще» на першому екрані. */
+export let lastNick = '';
 
 /** Тихе оновлення на старті: якщо є нік і мережа, а дані старші за 15 хвилин. */
 export async function autoSync(): Promise<void> {
@@ -178,6 +230,7 @@ export async function forgetPlayer(): Promise<void> {
   state.own = [];
   state.profile = null;
   state.sync = { status: 'idle', done: 0, total: 0 };
+  await refreshBundled();
   changed();
 }
 

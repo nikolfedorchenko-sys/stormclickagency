@@ -1,7 +1,8 @@
 // Service worker: оболонка застосунку працює без мережі. Дані лежать в IndexedDB, тут – лише статика.
 const VERSION = '__VERSION__';
 const SHELL = `shell-${VERSION}`;
-const ENGINE = 'engine-v1';
+// Кеш рушія прив'язано до вмісту його файлів: новий рушій – нове ім'я, старий кеш прибирається в activate.
+const ENGINE = 'engine-__ENGINE__';
 const PRECACHE = "__PRECACHE__";
 
 self.addEventListener('install', (e) => {

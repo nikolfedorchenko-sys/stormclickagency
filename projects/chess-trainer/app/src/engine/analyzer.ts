@@ -4,13 +4,12 @@ import { Chess } from 'chess.js';
 import { buildPuzzle } from '../core/puzzlegen';
 import { SCAN_V, replay, scanGame } from '../core/scan';
 import type { GameRec, PlyEval, Puzzle } from '../core/types';
-import bundled from '../data/puzzles.json';
 import { getAll, kvGet, kvSet, putMany, putOne } from '../db/db';
 import { ENGINE_NAME, Engine } from './engine';
 
 export const ANALYSIS_DEPTH = 12;
 /** Глибина перевірки помилки перед тим, як зробити з неї задачу (два найкращі ходи). */
-export const PUZZLE_DEPTH = 14;
+export const PUZZLE_DEPTH = 16;
 
 export type AnalyzerStatus = 'idle' | 'starting' | 'running' | 'paused' | 'error';
 
@@ -41,7 +40,8 @@ class Analyzer {
   private first: string | null = null;
   /** Оцінки дебютних позицій повторюються з партії в партію – рахуємо їх один раз. */
   private cache = new Map<string, PlyEval>();
-  private bundledIds = new Set((bundled as Puzzle[]).map((p) => p.id));
+  /** Позиції, для яких задача вже є у вшитому наборі, – їх не перераховуємо. */
+  skipIds = new Set<string>();
 
   on(l: Listener): () => void {
     this.listeners.add(l);
@@ -87,12 +87,28 @@ class Analyzer {
     this.set({ status: 'paused', total: this.state.total - this.state.done, done: 0, currentId: null, part: 0 });
   }
 
+  private async pending(): Promise<GameRec[]> {
+    return (await getAll('games')).filter((g) => !g.scan || g.scan.v !== SCAN_V).sort((a, b) => b.end - a.end);
+  }
+
+  /**
+   * Запустити або продовжити розбір. Якщо він уже йде – лише дочитує чергу: нові партії стають у неї на ходу.
+   */
   async start(): Promise<void> {
-    if (this.state.status === 'running' || this.state.status === 'starting') return;
     await kvSet('analysisPaused', false);
+    if (this.state.status === 'running' || this.state.status === 'starting') {
+      const cur = this.state.currentId;
+      const have = new Set(this.queue.map((g) => g.id));
+      const add = (await this.pending()).filter((g) => g.id !== cur && !have.has(g.id));
+      if (add.length) {
+        this.queue = [...this.queue, ...add].sort((a, b) => b.end - a.end);
+        if (this.first) this.prioritize(this.first);
+        this.set({ total: this.state.total + add.length });
+      }
+      return;
+    }
     const run = ++this.runId;
-    const games = await getAll('games');
-    this.queue = games.filter((g) => !g.scan || g.scan.v !== SCAN_V).sort((a, b) => b.end - a.end);
+    this.queue = await this.pending();
     if (this.first) this.prioritize(this.first);
     if (!this.queue.length) {
       this.set({ status: 'idle', done: 0, total: 0, currentId: null, part: 0 });
@@ -106,8 +122,18 @@ class Analyzer {
         return;
       }
       this.set({ status: 'running' });
-      while (this.queue.length && run === this.runId) {
+      const tried = new Set<string>();
+      while (run === this.runId) {
+        if (!this.queue.length) {
+          // поки йшов розбір, могли з'явитись нові партії – дочитуємо, щоб нічого не лишилось «у черзі» назавжди
+          const more = (await this.pending()).filter((g) => !tried.has(g.id));
+          if (run !== this.runId) return;
+          if (!more.length) break;
+          this.queue = more;
+          this.set({ total: this.state.total + more.length });
+        }
         const g = this.queue.shift()!;
+        tried.add(g.id);
         this.set({ currentId: g.id, part: 0 });
         const puzzles = await this.analyse(g, run);
         if (run !== this.runId) return;
@@ -154,7 +180,7 @@ class Analyzer {
     for (const b of scan.blunders) {
       if (run !== this.runId) return [];
       const id = `${g.id}:${b.ply}`;
-      if (this.bundledIds.has(id)) continue;
+      if (this.skipIds.has(id)) continue;
       const top = await this.engine!.search(b.fen, PUZZLE_DEPTH, 2);
       const after = new Chess(fens[b.ply + 1]);
       const reply = after.isGameOver() ? null : (await this.engine!.search(fens[b.ply + 1], PUZZLE_DEPTH - 1, 1))[0] ?? null;

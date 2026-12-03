@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
@@ -27,7 +28,10 @@ function swManifest(): Plugin {
       };
       walk(dist);
       const version = Date.now().toString(36);
-      const sw = fs.readFileSync(swPath, 'utf8').replace('"__PRECACHE__"', JSON.stringify(files)).replace('__VERSION__', version);
+      const eng = crypto.createHash('sha256');
+      const engDir = path.join(dist, 'engine');
+      if (fs.existsSync(engDir)) for (const f of fs.readdirSync(engDir).sort()) eng.update(f).update(fs.readFileSync(path.join(engDir, f)));
+      const sw = fs.readFileSync(swPath, 'utf8').replace('"__PRECACHE__"', JSON.stringify(files)).replace('__VERSION__', version).replace('__ENGINE__', eng.digest('hex').slice(0, 12));
       fs.writeFileSync(swPath, sw);
     },
   };

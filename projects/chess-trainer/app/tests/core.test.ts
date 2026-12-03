@@ -2,20 +2,22 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { Chess } from 'chess.js';
-import { ApiError, ecoName, parseGame, syncPlayer, validNick } from '../src/core/chesscom';
+import { ApiError, type NetOpts, ecoName, getJson, parseGame, syncPlayer, validNick } from '../src/core/chesscom';
 import { classifyBlunder } from '../src/core/classify';
 import { phaseOf, winProb } from '../src/core/evals';
-import { bestCapture, explainWrong, refuteText, taskText } from '../src/core/explain';
-import { isRefutation, lessonExamples } from '../src/core/lesson';
+import { bestCapture, explainWrong, netLoss, refuteText, taskText } from '../src/core/explain';
+import { LESSON_MIN, isRefutation, lessonExamples } from '../src/core/lesson';
 import { esc, lineHtml, sanHtml, sanText } from '../src/core/notation';
 import { addDays, dateKey, dayDone, gamesBlockDone, ladder, RUNG_POS, minutesDone, nextBlock, plural, streak, week } from '../src/core/plan';
 import { MIN_GAP, buildPuzzle } from '../src/core/puzzlegen';
 import { diagnose, scanGame } from '../src/core/scan';
-import { Session, applyResult, checkMove, pickSession } from '../src/core/session';
+import { Session, applyResult, checkMove, isZevok, pickSession, pickWarmup, warmupInfo } from '../src/core/session';
+import { endText, warmupTitle } from '../src/core/texts';
 import type { GameRec, PlyEval, Puzzle } from '../src/core/types';
+import neutralJson from '../src/data/lesson-neutral.json';
 import puzzlesJson from '../src/data/puzzles.json';
 
-const puzzles = puzzlesJson as Puzzle[];
+const puzzles = puzzlesJson as unknown as Puzzle[];
 const fx = (f: string) => JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', f), 'utf8'));
 const analysed: { raw: any; evals: PlyEval[]; expect: any }[] = fx('analysed-games.json');
 
@@ -278,12 +280,31 @@ describe('пояснення хибного ходу', () => {
 
 describe('урок', () => {
   const ex = lessonExamples(puzzles);
-  it('6–8 прикладів із власних партій, у кожному суперник виграє матеріал', () => {
-    expect(ex.length).toBeGreaterThanOrEqual(6);
+  it('приклади з власних партій: у кожному суперник виграє матеріал начисто', () => {
+    expect(ex.length).toBeGreaterThanOrEqual(4);
     expect(ex.length).toBeLessThanOrEqual(8);
     for (const p of ex) {
       expect(p.refute[0]).toContain('x');
       expect(refuteText(p)).toMatch(/забирає|виграє/);
+    }
+  });
+  it('навчальні приклади: добирають урок до повного, ходи легальні, тексти без «твоїх партій»', () => {
+    const neutral = neutralJson as unknown as (Puzzle & { intro: string })[];
+    expect(neutral.length).toBeGreaterThanOrEqual(LESSON_MIN);
+    expect(ex.length + Math.min(neutral.length, Math.max(0, LESSON_MIN - ex.length))).toBeGreaterThanOrEqual(LESSON_MIN);
+    for (const p of neutral) {
+      expect(p.src).toBe('neutral');
+      expect(p.intro.length).toBeGreaterThan(10);
+      const c = new Chess(p.fen);
+      const pm = c.move(p.played);
+      expect(pm.from + pm.to).toBe(p.playedUci.slice(0, 4));
+      const r = c.moves({ verbose: true }).find((m) => m.san === p.refute[0])!;
+      expect(isRefutation(p, r.from + r.to + (r.promotion || ''))).toBe(true);
+      const legal = new Chess(p.fen).moves({ verbose: true }).map((m) => m.from + m.to + (m.promotion || ''));
+      for (const u of [p.sol, ...(p.alt || [])]) expect(legal).toContain(u);
+      expect(p.alt || []).not.toContain(p.playedUci);
+      const texts = [refuteText(p), explainWrong(p, p.playedUci), taskText(p).text].join(' ');
+      expect(texts).not.toMatch(/ти зіграв|твоїх партій|у партії/i);
     }
   });
   it('відповідь суперника: приймає каральний хід, відхиляє тихий', () => {
@@ -332,36 +353,274 @@ describe('Chess.com', () => {
     expect(ecoName('Some-Rare-Opening-3...Nf6')).toBe('Some Rare Opening');
     expect(ecoName(null)).toBe('Дебют не визначено');
     expect(ecoName('Undefined')).toBe('Дебют не визначено');
-    expect(validNick('Mykola_69-77')).toBe(true);
+    expect(validNick('Kin_na-f3')).toBe(true);
     expect(validNick('ab')).toBe(false);
     expect(validNick('нік')).toBe(false);
     expect(validNick('a b c')).toBe(false);
   });
-  const api = (routes: Record<string, any>) => async (url: string) => {
+  const API = 'https://api.chess.com/pub/player/';
+  const fast: NetOpts = { retries: 2, timeoutMs: 200, backoffMs: [0, 0], maxWaitMs: 50, sleep: async () => undefined };
+  const api = (routes: Record<string, any>, calls: string[] = []) => async (url: string) => {
+    calls.push(url);
     const k = Object.keys(routes).find((r) => url.endsWith(r));
     if (!k) return new Response('', { status: 404 });
-    if (routes[k] instanceof Error) throw routes[k];
-    if (typeof routes[k] === 'number') return new Response('', { status: routes[k] });
-    return new Response(JSON.stringify(routes[k]));
+    const v = typeof routes[k] === 'function' ? routes[k]() : routes[k];
+    if (v instanceof Error) throw v;
+    if (typeof v === 'number') return new Response('', { status: v });
+    return new Response(JSON.stringify(v));
   };
   const stats = { chess_rapid: { last: { rating: 1177 }, best: { rating: 1180 } }, tactics: { highest: { rating: 1656 } } };
+  const M = (m: string) => `${API}tester/games/2026/${m}`;
   it('завантаження: рейтинг, партії, лише нові місяці', async () => {
     const calls: string[] = [];
-    const f = api({ '/stats': stats, '/games/archives': { archives: ['https://x/2026/10', 'https://x/2026/11'] }, '/2026/10': { games: [analysed[0].raw] }, '/2026/11': { games: [analysed[1].raw, { ...analysed[2].raw, time_class: 'blitz' }] } });
-    const spy = (u: string) => { calls.push(u); return f(u); };
-    const r = await syncPlayer('Tester', null, spy);
-    expect(r.profile).toMatchObject({ nick: 'Tester', rating: 1177, best: 1180, tactics: 1656, archives: ['https://x/2026/10'] });
+    const f = api({ '/stats': stats, '/games/archives': { archives: [M('10'), M('11')] }, '/2026/10': { games: [analysed[0].raw] }, '/2026/11': { games: [analysed[1].raw, { ...analysed[2].raw, time_class: 'blitz' }] } }, calls);
+    const r = await syncPlayer('Tester', null, f, {}, fast);
+    expect(r.complete).toBe(true);
+    expect(r.profile).toMatchObject({ nick: 'Tester', rating: 1177, best: 1180, tactics: 1656, archives: [M('10')] });
+    expect(r.profile.fetchedAt).toBeGreaterThan(0);
     expect(r.games).toHaveLength(2);
     expect(calls[0]).toContain('/player/tester/stats');
     calls.length = 0;
-    const again = await syncPlayer('tester', r.profile, spy);
-    expect(calls.filter((c) => c.includes('/2026/'))).toEqual(['https://x/2026/11']);
+    const again = await syncPlayer('tester', r.profile, f, {}, fast);
+    expect(calls.filter((c) => c.includes('/2026/'))).toEqual([M('11')]);
     expect(again.games).toHaveLength(1);
   });
-  it('помилки: немає ніку, немає мережі, сервіс лежить', async () => {
-    await expect(syncPlayer('nobody', null, api({}))).rejects.toMatchObject({ kind: 'notfound' });
-    await expect(syncPlayer('x', null, api({ '/stats': new TypeError('fetch') }))).rejects.toMatchObject({ kind: 'network' });
-    await expect(syncPlayer('x', null, api({ '/stats': 503 }))).rejects.toMatchObject({ kind: 'unavailable' });
-    await expect(syncPlayer('x', null, api({ '/stats': 429 }))).rejects.toBeInstanceOf(ApiError);
+  it('запити місяців ідуть по одному', async () => {
+    let live = 0;
+    let max = 0;
+    const months = ['07', '08', '09', '10'];
+    const f = async (url: string) => {
+      live++;
+      max = Math.max(max, live);
+      await new Promise((r) => setTimeout(r, 2));
+      live--;
+      if (url.endsWith('/stats')) return new Response(JSON.stringify(stats));
+      if (url.endsWith('/archives')) return new Response(JSON.stringify({ archives: months.map(M) }));
+      return new Response(JSON.stringify({ games: [] }));
+    };
+    await syncPlayer('tester', null, f, {}, fast);
+    expect(max).toBe(1);
+  });
+  it('збій місяця посеред завантаження: отримане лишається, наступна спроба продовжує з того самого місяця', async () => {
+    const calls: string[] = [];
+    let broken = true;
+    const routes = {
+      '/stats': stats,
+      '/games/archives': { archives: [M('08'), M('09'), M('10'), M('11')] },
+      '/2026/08': { games: [analysed[0].raw] },
+      '/2026/09': () => (broken ? 429 : { games: [analysed[1].raw] }),
+      '/2026/10': { games: [analysed[2].raw] },
+      '/2026/11': { games: [analysed[3].raw] },
+    };
+    const saved: string[] = [];
+    const months: number[] = [];
+    const r = await syncPlayer('tester', null, api(routes, calls), {
+      onMonth: (games, profile, done) => {
+        saved.push(...games.map((g) => g.id));
+        months.push(done);
+        expect(profile.fetchedAt).toBe(0);
+      },
+    }, fast);
+    expect(r.complete).toBe(false);
+    expect(r.error).toBe('limited');
+    expect(r.games).toHaveLength(2);
+    expect(saved).toHaveLength(2);
+    expect(months).toEqual([1, 2]);
+    // місяці йдуть від найновішого; останній місяць у «завершені» не записується – у ньому ще з'являться партії
+    expect(r.profile.archives).toEqual([M('10')]);
+    expect(r.profile.fetchedAt).toBe(0);
+    // 429 повторюється: перша спроба і два повтори
+    expect(calls.filter((c) => c.endsWith('/2026/09'))).toHaveLength(3);
+    expect(calls.some((c) => c.endsWith('/2026/08'))).toBe(false);
+
+    broken = false;
+    calls.length = 0;
+    const again = await syncPlayer('tester', r.profile, api(routes, calls), {}, fast);
+    expect(again.complete).toBe(true);
+    // жовтень уже є – його не качаємо вдруге; листопад (поточний) перечитуємо, далі – з вересня
+    expect(calls.filter((c) => c.includes('/2026/'))).toEqual([M('11'), M('09'), M('08')]);
+    expect(again.games).toHaveLength(3);
+    expect([...again.profile.archives].sort()).toEqual([M('08'), M('09'), M('10')]);
+    expect(again.profile.fetchedAt).toBeGreaterThan(0);
+  });
+  it('повтори: 5xx і мережа повторюються, Retry-After враховано, 403 і 404 – ні', async () => {
+    const waits: number[] = [];
+    const net: NetOpts = { ...fast, maxWaitMs: 15000, sleep: async (ms) => { waits.push(ms); } };
+    let n = 0;
+    const flaky = async () => (++n < 3 ? new Response('', { status: 503 }) : new Response('{"ok":1}'));
+    expect(await getJson(flaky, 'u', net)).toEqual({ ok: 1 });
+    expect(n).toBe(3);
+    n = 0;
+    const netFail = async () => { if (++n < 2) throw new TypeError('fetch'); return new Response('{"ok":2}'); };
+    expect(await getJson(netFail, 'u', net)).toEqual({ ok: 2 });
+    waits.length = 0;
+    n = 0;
+    const limited = async () => (++n < 2 ? new Response('', { status: 429, headers: { 'retry-after': '3' } }) : new Response('{"ok":3}'));
+    expect(await getJson(limited, 'u', net)).toEqual({ ok: 3 });
+    expect(waits[0]).toBe(3000);
+    n = 0;
+    await expect(getJson(async () => { n++; return new Response('', { status: 403 }); }, 'u', net)).rejects.toMatchObject({ kind: 'limited' });
+    expect(n).toBe(1);
+    n = 0;
+    await expect(getJson(async () => { n++; return new Response('', { status: 404 }); }, 'u', net)).rejects.toMatchObject({ kind: 'notfound' });
+    expect(n).toBe(1);
+  });
+  it('завислий запит обривається за тайм-аутом', async () => {
+    const hang = (_u: string, init?: { signal?: AbortSignal }) => new Promise<Response>((_res, rej) => {
+      init?.signal?.addEventListener('abort', () => rej(new DOMException('aborted', 'AbortError')));
+    });
+    await expect(getJson(hang, 'u', { ...fast, retries: 0, timeoutMs: 20 })).rejects.toMatchObject({ kind: 'network' });
+  });
+  it('помилки до першого місяця: немає ніку, немає мережі, сервіс лежить, просять зачекати', async () => {
+    await expect(syncPlayer('nobody', null, api({}), {}, fast)).rejects.toMatchObject({ kind: 'notfound' });
+    await expect(syncPlayer('xxx', null, api({ '/stats': new TypeError('fetch') }), {}, fast)).rejects.toMatchObject({ kind: 'network' });
+    await expect(syncPlayer('xxx', null, api({ '/stats': 503 }), {}, fast)).rejects.toMatchObject({ kind: 'unavailable' });
+    await expect(syncPlayer('xxx', null, api({ '/stats': 429 }), {}, fast)).rejects.toMatchObject({ kind: 'limited' });
+    await expect(syncPlayer('xxx', null, api({ '/stats': 429 }), {}, fast)).rejects.toBeInstanceOf(ApiError);
+  });
+  it('чужі дані з API: адреса й номер партії лише у відомій формі', () => {
+    const evil = 'https://www.chess.com/game/live/1"onmouseover="alert(1)';
+    expect(parseGame({ ...raw, url: evil }, 'tester')).toBe(null);
+    expect(parseGame({ ...raw, url: 'javascript:alert(1)' }, 'tester')).toBe(null);
+    expect(parseGame({ ...raw, url: 'https://evil.example/game/live/123' }, 'tester')).toBe(null);
+    const g = parseGame(raw, 'tester')!;
+    expect(g.id).toMatch(/^\d+$/);
+    expect(g.url).toMatch(/^https:\/\/www\.chess\.com\/game\/(live|daily)\/\d+$/);
+    const side = raw.white.username.toLowerCase() === 'tester' ? 'black' : 'white';
+    const odd = parseGame({ ...raw, [side]: { ...raw[side], rating: '<img src=x onerror=alert(1)>' } }, 'tester');
+    expect(odd === null || typeof odd.opR === 'number').toBe(true);
+  });
+});
+
+describe('пояснення: чистий матеріал і оцінка рушія', () => {
+  const strip = (s: string) => s.replace(/<span class="vh">[^<]*<\/span>/g, '').replace(/<[^>]+>/g, '');
+  const byId = (id: string) => puzzles.find((p) => p.id === id)!;
+  const uciOf = (p: Puzzle, san: string) => {
+    const m = new Chess(p.fen).moves({ verbose: true }).find((x) => x.san === san)!;
+    return m.from + m.to + (m.promotion || '');
+  };
+  const bare = (p: Puzzle): Puzzle => ({ ...p, wrong: undefined, be: undefined, pe: undefined, oppMate: undefined, src: 'own' });
+
+  it('розмін не подається як втрата', () => {
+    // ферзь б'є ферзя, король забирає у відповідь – матеріал рівний
+    const p = byId('144634846400:8');
+    const c = new Chess(p.fen);
+    const mv = c.move('Qxe7+');
+    expect(netLoss(p, mv)).toBe(null);
+    for (const q of [p, bare(p)]) {
+      const t = strip(explainWrong(q, uciOf(p, 'Qxe7+')));
+      expect(t).not.toMatch(/забирає|виграє матеріал/);
+    }
+    // штучний приклад: кінь б'є слона, пішак забирає коня – рівний розмін
+    const ex: Puzzle = { ...bare(p), id: 't:1', fen: '4k3/8/2p5/3b4/8/2N5/8/4K2R w K - 0 1', sol: 'h1h8', solSan: 'Rh8+', played: 'Nxd5', playedUci: 'c3d5', refute: ['cxd5'], line: ['Rh8+'], type: 'hung', mate: undefined };
+    expect(netLoss(ex, new Chess(ex.fen).move('Nxd5'))).toBe(null);
+    expect(strip(refuteText(ex))).not.toMatch(/забирає|виграє матеріал/);
+  });
+  it('справжня втрата називається втратою, з урахуванням того, що взяв сам', () => {
+    // ферзь бере пішака під ударом іншого пішака: чиста втрата 8
+    const ex: Puzzle = { ...bare(puzzles[0]), id: 't:2', fen: '4k3/8/2p5/3p4/8/8/8/3QK3 w - - 0 1', sol: 'd1d4', solSan: 'Qd4', played: 'Qxd5', playedUci: 'd1d5', refute: ['cxd5'], line: ['Qd4'], type: 'hung', mate: undefined };
+    const loss = netLoss(ex, new Chess(ex.fen).move('Qxd5'))!;
+    expect(loss.gain).toBe(8);
+    expect(loss.forFree).toBe(false);
+    expect(strip(refuteText(ex))).toMatch(/бере ферзя/);
+    expect(strip(explainWrong(ex, 'd1d5'))).toMatch(/Саме так ти зіграв у партії/);
+    expect(strip(explainWrong({ ...ex, src: 'neutral' }, 'd1d5'))).not.toMatch(/ти зіграв/);
+  });
+  it('взяття, можливе й після розв\'язку, причиною не називаємо', () => {
+    const p = byId('144101109186:36');
+    for (const q of [p, bare(p)]) {
+      const t = strip(explainWrong(q, uciOf(p, 'Qf3')));
+      expect(t).not.toMatch(/cxb5/);
+      expect(t).not.toMatch(/виграє слона/);
+    }
+  });
+  it('у виграній позиції не лякаємо втратою: говоримо про пропущений мат', () => {
+    const p = byId('144670267184:72');
+    const u = uciOf(p, 'Re2');
+    expect(strip(explainWrong(p, u))).toMatch(/теж виграє, але тут є мат за 2 ходи/);
+    const h = strip(explainWrong(bare(p), u));
+    expect(h).toMatch(/форсований мат за 2 ходи/);
+    expect(h).not.toMatch(/забирає/);
+  });
+  it('текст після розв\'язку відповідає оцінці після ходу з партії', () => {
+    for (const id of ['144670267184:72', '186982209242:93']) {
+      const p = byId(id);
+      expect(p.pe!).toBeGreaterThanOrEqual(0.75);
+      const t = strip(refuteText(p));
+      expect(t).toMatch(/Позиція лишилась виграною, але тут був мат за/);
+      expect(t).not.toMatch(/гіршає|перевага зникає|стає важкою/);
+    }
+    for (const id of ['144634846400:20', '144670583374:87']) {
+      const p = byId(id);
+      expect(p.pe!).toBeGreaterThanOrEqual(0.55);
+      expect(strip(refuteText(p))).not.toMatch(/гіршає|перевага зникає|стає важкою|переходить до нього/);
+    }
+    // по всьому набору: «важкою» і «переходить» – лише коли оцінка справді нижча за рівну
+    for (const p of puzzles) {
+      const t = strip(refuteText(p));
+      if (/стає важкою|переходить до нього/.test(t)) expect(p.pe!).toBeLessThan(0.45);
+      if (/лишилась виграною/.test(t)) expect(p.pe!).toBeGreaterThanOrEqual(0.75);
+    }
+  });
+  it('наперед пораховані відповіді є в кожній задачі набору й узгоджені з позицією', () => {
+    for (const p of puzzles) {
+      expect(p.src).toBe('bundled');
+      expect(p.wrong && Object.keys(p.wrong).length).toBeGreaterThan(0);
+      expect(p.be).toBeGreaterThan(p.pe!);
+      const c = new Chess(p.fen);
+      const legal = new Set(c.moves({ verbose: true }).map((m) => m.from + m.to + (m.promotion || '')));
+      for (const [u, w] of Object.entries(p.wrong!)) {
+        expect(legal.has(u)).toBe(true);
+        expect(u).not.toBe(p.sol);
+        if (w[0]) {
+          const d = new Chess(p.fen);
+          d.move({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] });
+          expect(() => d.move(w[0])).not.toThrow();
+        }
+        expect(strip(explainWrong(p, u)).length).toBeGreaterThan(10);
+      }
+    }
+  }, 60_000);
+  it('у наборі немає матів, довших за чотири ходи', () => {
+    for (const p of puzzles) if (p.mate) expect(p.mate).toBeLessThanOrEqual(4);
+  });
+  it('підказка «безкарно» – лише коли взяття справді нічого не коштує', () => {
+    for (const p of puzzles) {
+      const t = taskText(p);
+      if (!/безкарно/.test(t.text)) continue;
+      const c = new Chess(p.fen);
+      const m = c.move({ from: p.sol.slice(0, 2), to: p.sol.slice(2, 4), promotion: p.sol[4] });
+      expect(m.captured).toBeTruthy();
+      expect(c.moves({ verbose: true }).some((r) => r.to === m.to && r.captured)).toBe(false);
+    }
+  });
+});
+
+describe('розминка і підписи', () => {
+  it('розминка «на зівки» бере зівки; якщо їх бракує – добирає іншими й чесно це називає', () => {
+    const zev = puzzles.filter(isZevok);
+    expect(zev.length).toBeGreaterThanOrEqual(10);
+    const full = pickWarmup(puzzles, new Map(), 10, 1);
+    expect(full.pure).toBe(true);
+    expect(full.list).toHaveLength(10);
+    expect(full.list.every(isZevok)).toBe(true);
+    expect(warmupTitle(10, true)).toBe('10 задач на зівки');
+
+    const few = [...zev.slice(0, 4), ...puzzles.filter((p) => !isZevok(p)).slice(0, 12)];
+    const mixed = pickWarmup(few, new Map(), 10, 1);
+    expect(mixed.pure).toBe(false);
+    expect(mixed.list).toHaveLength(10);
+    expect(mixed.list.filter(isZevok)).toHaveLength(4);
+    expect(warmupInfo(few, 10)).toEqual({ count: 10, pure: false });
+    expect(warmupTitle(10, false)).toBe('10 задач: зівки і тактика');
+    expect(warmupInfo([], 10).count).toBe(0);
+    expect(warmupTitle(0, false)).toBe('Задачі з твоїх партій');
+  });
+  it('чим закінчилась партія – зрозуміло, хто здався', () => {
+    expect(endText('win', 'win', 'resigned')).toBe('суперник здався');
+    expect(endText('win', 'win', 'timeout')).toBe('у суперника вийшов час');
+    expect(endText('loss', 'resigned', 'win')).toBe('ти здався');
+    expect(endText('loss', 'checkmated', 'win')).toBe('мат');
+    expect(endText('draw', 'stalemate', 'stalemate')).toBe('пат');
   });
 });

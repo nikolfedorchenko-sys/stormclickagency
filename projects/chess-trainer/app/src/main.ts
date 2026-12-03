@@ -12,7 +12,8 @@ import { puzzleView } from './ui/puzzle';
 import { settingsView } from './ui/settings';
 import { todayView } from './ui/today';
 import { trainView } from './ui/train';
-import { getTheme, setTheme } from './ui/ui';
+import { dbEvents } from './db/db';
+import { getTheme, setTheme, updateBar } from './ui/ui';
 
 const NAV = [
   { tab: 'today', href: '#/', label: 'Сьогодні', ic: 'home' },
@@ -35,10 +36,12 @@ async function boot(): Promise<void> {
   document.addEventListener('click', (e) => {
     if ((e.target as Element).closest('[data-act="theme"]')) setTheme(getTheme() === 'dark' ? 'light' : 'dark');
   });
+  dbEvents.onOutdated = () => updateBar('Застосунок оновлено в іншій вкладці');
   try {
     await load();
   } catch {
-    view.innerHTML = `<section class="g empty"><span class="ico xl">${icon('alert')}</span><h1 style="font-size:22px">Не вдалося відкрити сховище</h1><p>Браузер не дає зберігати дані – так буває в приватному режимі. Відкрий застосунок у звичайному вікні.</p><button class="btn btn-1" type="button" onclick="location.reload()">Спробувати ще</button></section>`;
+    view.innerHTML = `<section class="g empty"><span class="ico xl">${icon('alert')}</span><h1 style="font-size:22px">Не вдалося відкрити сховище</h1><p>Браузер не дає зберігати дані – так буває в приватному режимі. Відкрий застосунок у звичайному вікні.</p><button class="btn btn-1" type="button" data-act="reload">Спробувати ще</button></section>`;
+    view.querySelector('[data-act="reload"]')!.addEventListener('click', () => location.reload());
     return;
   }
   route('/', 'today', 'Сьогодні', todayView);
@@ -64,7 +67,17 @@ async function boot(): Promise<void> {
   });
   if ('serviceWorker' in navigator && import.meta.env.PROD) {
     // boot асинхронний: подія load могла вже минути
-    const reg = (): void => void navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch(() => undefined);
+    const sw = navigator.serviceWorker;
+    // якщо сторінкою вже керував service worker, зміна керівника означає нову версію застосунку
+    const had = !!sw.controller;
+    sw.addEventListener('controllerchange', () => {
+      if (had) updateBar('Є оновлення застосунку');
+    });
+    const reg = (): void => void sw.register(`${import.meta.env.BASE_URL}sw.js`).then((r) => {
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') void r.update().catch(() => undefined);
+      });
+    }).catch(() => undefined);
     if (document.readyState === 'complete') reg();
     else window.addEventListener('load', reg, { once: true });
   }

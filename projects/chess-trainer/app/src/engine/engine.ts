@@ -3,6 +3,8 @@ import type { EngineLine } from '../core/puzzlegen';
 
 export const ENGINE_NAME = 'Stockfish 17.1 lite';
 const START_TIMEOUT = 40000;
+/** Один пошук не має тривати довше: інакше вважаємо, що рушій завис. */
+const SEARCH_TIMEOUT = 90000;
 
 export class EngineError extends Error {}
 
@@ -13,6 +15,7 @@ export class Engine {
   private fail: ((e: Error) => void) | null = null;
   private multipv = 1;
   private dead = false;
+  private watchdog = 0;
 
   private constructor(w: Worker) {
     this.w = w;
@@ -61,6 +64,7 @@ export class Engine {
       if (sc) this.lines[(mp ? +mp[1] : 1) - 1] = { t: sc[1] as 'cp' | 'mate', v: +sc[2], pv: l.split(' pv ')[1].trim().split(/\s+/) };
     } else if (l.startsWith('bestmove') && this.done) {
       const d = this.done;
+      clearTimeout(this.watchdog);
       this.done = null;
       this.fail = null;
       d(this.lines);
@@ -78,6 +82,12 @@ export class Engine {
         this.w.postMessage(`setoption name MultiPV value ${multipv}`);
         this.multipv = multipv;
       }
+      clearTimeout(this.watchdog);
+      this.watchdog = setTimeout(() => {
+        const f = this.fail;
+        this.quit();
+        f?.(new EngineError('search timeout'));
+      }, SEARCH_TIMEOUT) as unknown as number;
       this.w.postMessage(`position fen ${fen}`);
       this.w.postMessage(`go depth ${depth}`);
     });
@@ -85,6 +95,7 @@ export class Engine {
 
   quit(): void {
     this.dead = true;
+    clearTimeout(this.watchdog);
     try {
       this.w.terminate();
     } catch {

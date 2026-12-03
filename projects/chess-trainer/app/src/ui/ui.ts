@@ -23,7 +23,7 @@ export const getTheme = () => (document.documentElement.getAttribute('data-theme
 /** Верхня смуга головних розділів: назва, серія, тема, налаштування. */
 export function topBar(): string {
   const s = streak([...state.days.values()], today());
-  const pill = s.count > 0 ? `<span class="pill a" title="Серія">${icon('flame')}${s.count} ${plural(s.count, 'день', 'дні', 'днів')}</span>` : '';
+  const pill = s.count > 0 ? `<span class="pill a" title="Серія">${icon('flame')}${s.count}<span class="w">&nbsp;${plural(s.count, 'день', 'дні', 'днів')}</span><span class="vh"> – серія</span></span>` : '';
   return `<div class="top"><div class="brand"><span class="ico">${piece('n', 'w')}</span>Шлях до 2100</div><div class="top-r">${pill}
     <button class="ibtn" type="button" data-act="theme" aria-label="Перемкнути тему">${icon('sun', 'i-sun')}${icon('moon', 'i-moon')}</button>
     <a class="ibtn" href="#/settings" aria-label="Налаштування">${icon('gear')}</a></div></div>`;
@@ -68,18 +68,20 @@ export const API_ERR: Record<string, { title: string; text: string }> = {
   network: { title: 'Немає зв\'язку', text: 'Перевір інтернет і спробуй ще раз. Усе, що вже завантажено, лишається на місці.' },
   notfound: { title: 'Такого ніку немає', text: 'Chess.com не знає гравця з таким ніком. Перевір написання – великі й малі літери не важать.' },
   unavailable: { title: 'Chess.com зараз не відповідає', text: 'Це на їхньому боці. Спробуй за кілька хвилин – твої дані нікуди не дінуться.' },
+  limited: { title: 'Chess.com просить зачекати', text: 'Забагато запитів за короткий час. Усе, що вже завантажено, збережено – спробуй за кілька хвилин, і я продовжу з того місяця, де зупинився.' },
 };
 
 export function errNote(kind: string, retry = true): string {
   const e = API_ERR[kind] || API_ERR.unavailable;
-  return `<div class="note" role="alert">${icon(kind === 'network' ? 'wifi' : 'alert')}<div><b>${e.title}</b>${e.text}${retry ? `<div><button class="btn btn-2" type="button" data-act="retry">${icon('refresh')}Спробувати ще</button></div>` : ''}</div></div>`;
+  if (kind === 'notfound') retry = false; // повтор із тим самим ніком нічого не змінить
+  return `<div class="note" role="alert">${icon(kind === 'network' ? 'wifi' : kind === 'limited' ? 'clock' : 'alert')}<div><b>${e.title}</b>${e.text}${retry ? `<div><button class="btn btn-2" type="button" data-act="retry">${icon('refresh')}Спробувати ще</button></div>` : ''}</div></div>`;
 }
 
 /** Форма ніку – однакова на «Сьогодні» і в «Партіях». */
 export function nickForm(value = '', error = ''): string {
   return `<form class="field" data-form="nick" novalidate>
     <label for="nick">Нік на Chess.com</label>
-    <div class="row"><input class="inp" id="nick" name="nick" type="text" inputmode="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="25" placeholder="наприклад, MagnusCarlsen" value="${esc(value)}"${error ? ' aria-invalid="true" aria-describedby="nick-err"' : ''}>
+    <div class="row"><input class="inp" id="nick" name="nick" type="text" inputmode="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="25" placeholder="наприклад, kin_na_f3" value="${esc(value)}"${error ? ' aria-invalid="true" aria-describedby="nick-err"' : ''}>
     <button class="btn btn-1" type="submit">Завантажити партії</button></div>
     ${error ? `<p class="err" id="nick-err" role="alert">${icon('alert')}${esc(error)}</p>` : ''}
   </form>`;
@@ -92,4 +94,15 @@ export function pct(n: number, of: number): number {
 /** Число з комою: 0,95. */
 export function dec(n: number, digits = 2): string {
   return n.toFixed(digits).replace('.', ',');
+}
+
+/** Смуга «є оновлення»: нова версія застосунку вже завантажена, треба лише перезавантажити сторінку. */
+export function updateBar(text: string): void {
+  if (document.querySelector('.upd')) return;
+  const b = document.createElement('div');
+  b.className = 'upd';
+  b.setAttribute('role', 'status');
+  b.innerHTML = `<span>${esc(text)}</span><button class="btn btn-1" type="button">Оновити</button>`;
+  b.querySelector('button')!.addEventListener('click', () => location.reload());
+  document.body.appendChild(b);
 }

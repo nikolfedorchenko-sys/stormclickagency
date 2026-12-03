@@ -2,9 +2,9 @@ import { Chess } from 'chess.js';
 import type { Cleanup } from '../app/router';
 import { closeBlock, dropSession, findPuzzle, allPuzzles, loadSession, saveResults, saveSession, state, today } from '../app/store';
 import { explainWrong, refuteText, taskText } from '../core/explain';
-import { lineHtml, numbered, sanHtml } from '../core/notation';
+import { esc, lineHtml, numbered, sanHtml } from '../core/notation';
 import { plural } from '../core/plan';
-import { Session, pickSession, type SessionSnap } from '../core/session';
+import { Session, pickSession, pickWarmup, warmupInfo, type SessionSnap } from '../core/session';
 import { TYPE_LABEL } from '../core/texts';
 import type { Puzzle } from '../core/types';
 import { Board } from './board';
@@ -46,6 +46,9 @@ export function puzzleView(kind: Kind) {
     let saved = false;
     let alive = true;
     let timer = 0;
+    /** Чи всі задачі розминки – зівки (від цього залежить підпис). */
+    let pure = true;
+    const narrow = () => window.matchMedia('(max-width: 699px)').matches;
     const board = new Board((uci) => onMove(uci));
 
     const persist = () => {
@@ -62,17 +65,26 @@ export function puzzleView(kind: Kind) {
         if (snap && snap.kind === kind && snap.date === today()) session = Session.restore(snap.data as SessionSnap, findPuzzle);
         if (!session) {
           const seed = +today().replace(/-/g, '') + (kind === 'free' ? Date.now() % 1000 : 0);
-          session = new Session(pickSession(allPuzzles(), state.progress, SESSION_SIZE, seed));
+          const list = kind === 'warmup' ? pickWarmup(allPuzzles(), state.progress, SESSION_SIZE, seed).list : pickSession(allPuzzles(), state.progress, SESSION_SIZE, seed);
+          session = list.length ? new Session(list) : null;
         }
       }
       if (!alive) return;
+      pure = kind !== 'warmup' || !session || warmupInfo(session.puzzles, session.total).pure;
       saved = false;
       wrongHtml = '';
       show();
     };
 
     const header = (title: string, lbl: string) =>
-      `<div class="pzh"><a class="bk" href="${kind === 'one' ? 'javascript:history.back()' : '#/train'}" aria-label="Назад">${icon('chev')}</a><div><span class="lbl">${lbl}</span><h1>${title}</h1></div></div>`;
+      `<div class="pzh">${kind === 'one' ? `<button class="bk" type="button" data-act="back" aria-label="Назад">${icon('chev')}</button>` : `<a class="bk" href="#/train" aria-label="Назад до занять">${icon('chev')}</a>`}<div><span class="lbl">${lbl}</span><h1>${title}</h1></div></div>`;
+
+    /** Посилання на партію, з якої взято єдину задачу сесії. */
+    const backToGame = (s: Session): string => {
+      const p = s.puzzles[0];
+      const g = p && state.games.find((x) => p.id.startsWith(x.id + ':'));
+      return g ? `#/games/${encodeURIComponent(g.id)}?ply=${plyOf(p.fen) + 1}` : '';
+    };
 
     function showSummary(s: Session) {
       const sum = s.summary();
@@ -91,13 +103,24 @@ export function puzzleView(kind: Kind) {
           <div><span class="lbl">${kind === 'warmup' ? 'Розминку закрито' : 'Сесію закінчено'}</span><h2>${sum.firstTry} із ${sum.total} – з першої спроби</h2>
           <p>${all ? 'Чисто. Так само перевіряй хід у партії.' : sum.firstTry >= sum.total / 2 ? 'Добре. Там, де схибив, – згадай три питання перед ходом.' : 'Не поспішай: спершу три питання, потім хід.'}</p></div></section>
           ${types}
-          <div class="acts"><a class="btn btn-1" href="#/">До плану</a><button class="btn btn-2" type="button" data-act="again">Ще ${SESSION_SIZE} задач</button></div></div>`;
+          <div class="acts">${kind === 'one'
+            ? `${backToGame(s) ? `<a class="btn btn-1" href="${backToGame(s)}">Назад до партії</a>` : ''}<a class="btn btn-2" href="#/train">До занять</a>`
+            : `<a class="btn btn-1" href="#/">До плану</a><button class="btn btn-2" type="button" data-act="again">Ще задачі</button>`}</div></div>`;
     }
 
     function show() {
       const s = session;
       if (!s) {
-        root.innerHTML = `${header('Задачі немає', 'Задачі')}<section class="g empty"><span class="ico xl">${icon('target')}</span><h2>Цієї задачі вже немає</h2><p>Можливо, дані було очищено. Обери іншу в «Заняттях».</p><a class="btn btn-1" href="#/train">До занять</a></section>`;
+        if (kind === 'one') {
+          root.innerHTML = `${header('Задачі немає', 'Задачі')}<section class="g empty"><span class="ico xl">${icon('target')}</span><h2>Цієї задачі вже немає</h2><p>Можливо, дані було очищено. Обери іншу в «Заняттях».</p><a class="btn btn-1" href="#/train">До занять</a></section>`;
+          return;
+        }
+        const left = state.games.filter((g) => !g.scan).length;
+        const why = !state.profile ? 'Задачі збираються з твоїх власних партій. Додай нік на Chess.com – розберу партії і зроблю задачі з позицій, де був один явно найсильніший хід.'
+          : left ? `Задачі збираються з твоїх партій під час розбору. Ще не розібрано: ${left}. Поки що можна пройти урок або дебют.`
+            : 'У розібраних партіях не знайшлося позицій з одним явно найсильнішим ходом. Зіграй ще – нові партії розберуться самі.';
+        root.innerHTML = `${header('Задач поки немає', kind === 'warmup' ? 'Розминка' : 'Задачі')}<section class="g empty" data-testid="no-puzzles"><span class="ico xl">${icon('target')}</span><h2>Спершу потрібні твої партії</h2><p>${why}</p>
+          <div class="ft"><a class="btn btn-1" href="#/games">${state.profile ? 'До партій' : 'Додати нік'}</a><a class="btn btn-2" href="#/train/lesson">До уроку</a></div></section>`;
         return;
       }
       if (s.finished) return showSummary(s);
@@ -109,18 +132,19 @@ export function puzzleView(kind: Kind) {
       const revealed = s.shown;
       const marks = s.marks();
       const title = kind === 'one' ? 'Задача з партії' : s.isRepeat ? `Повтор задачі ${s.number}` : `Задача ${s.number} із ${s.total}`;
-      const lbl = kind === 'warmup' ? 'Розминка · задачі на зівки' : kind === 'free' ? 'Задачі з твоїх партій' : TYPE_LABEL[p.type];
+      const lbl = kind === 'warmup' ? `Розминка · ${pure ? 'задачі на зівки' : 'зівки і тактика'}` : kind === 'free' ? 'Задачі з твоїх партій' : TYPE_LABEL[p.type];
       const game = state.games.find((x) => p.id.startsWith(x.id + ':'));
       const gameLink = game
-        ? `<a class="link" href="#/games/${game.id}?ply=${ply}">Відкрити партію</a>`
-        : `<a class="link" href="${p.url}" target="_blank" rel="noopener">Партія на Chess.com</a>`;
+        ? `<a class="link" href="#/games/${encodeURIComponent(game.id)}?ply=${ply + 1}">Відкрити партію</a>`
+        : p.url ? `<a class="link" href="${esc(p.url)}" target="_blank" rel="noopener">Партія на Chess.com</a>` : '';
       let fb: string;
+      let stick = '';
       if (done) {
         const cont = p.line.length > 1 ? `<p class="m">Далі могло бути: ${lineHtml(p.line, ply)}</p>` : '';
         fb = `<section class="g fb ok" data-testid="solved" aria-live="polite"><h3>${icon(revealed ? 'eye' : 'check')}${revealed ? `Розв'язок: ${numbered(p.solSan, ply)}` : 'Правильно'}</h3>
           <p>У партії ти зіграв ${numbered(p.played, ply)}. ${refuteText(p)}</p>${cont}
-          <button class="btn btn-1" type="button" data-act="next" data-testid="next">Далі${icon('chev')}</button>
           <p class="m">${s.willRepeat ? 'Ця задача ще повернеться наприкінці сесії. ' : ''}${gameLink}</p></section>`;
+        stick = `<div class="stick"><button class="btn btn-1" type="button" data-act="next" data-testid="next">Далі${icon('chev')}</button></div>`;
       } else {
         fb = `${wrongHtml ? `<section class="g fb no" data-testid="wrong" role="alert"><h3>${icon('x')}Не те</h3><p>${wrongHtml}</p><p class="m">Спробуй ще раз.</p></section>` : ''}
           <div class="acts"><button class="btn btn-2" type="button" data-act="hint">${icon('bulb')}Підказка</button><button class="btn btn-2" type="button" data-act="reveal">Показати хід</button>
@@ -128,8 +152,8 @@ export function puzzleView(kind: Kind) {
       }
       root.innerHTML = `${header(title, lbl)}
         ${kind === 'one' ? '' : `<div class="dots" role="img" aria-label="Розв'язано ${marks.filter((m) => m === 'ok' || m === 'miss').length} із ${s.total}">${marks.map((m) => `<i class="${m === 'ok' ? 'y' : m === 'miss' ? 'n' : m === 'cur' ? 'c' : ''}"></i>`).join('')}</div>`}
-        <div class="pz"><section class="g ask"><span class="ico ${turn === 'w' ? 'wt' : 'bk'}">${piece('k', turn)}</span><div><span class="lbl">Хід ${turn === 'w' ? 'білих' : 'чорних'} · ти граєш ${turn === 'w' ? 'білими' : 'чорними'}</span><h2>${task.title}</h2></div><p>${task.text}</p></section>
-        <div class="g stage" data-testid="stage" data-puzzle="${p.id}"></div>${fb}${checklistCard()}${howWeGotHere(p)}</div>`;
+        <div class="pz${done ? ' done' : ''}"><section class="g ask"><span class="ico ${turn === 'w' ? 'wt' : 'bk'}">${piece('k', turn)}</span><div><span class="lbl">Хід ${turn === 'w' ? 'білих' : 'чорних'} · ти граєш ${turn === 'w' ? 'білими' : 'чорними'}</span><h2>${task.title}</h2></div><p>${task.text}</p></section>
+        <div class="g stage" data-testid="stage" data-puzzle="${esc(p.id)}"></div>${fb}${stick}${done ? '' : checklistCard()}${howWeGotHere(p)}</div>`;
       root.querySelector('.stage')!.appendChild(board.el);
       if (done) {
         const c = new Chess(p.fen);
@@ -149,7 +173,8 @@ export function puzzleView(kind: Kind) {
         wrongHtml = '';
         persist();
         show();
-        root.querySelector('[data-testid="next"]')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        // на телефоні умова згортається, дошка лишається в кадрі, «Далі» висить над нижньою панеллю
+        if (narrow()) window.scrollTo({ top: 0, behavior: 'smooth' });
         return;
       }
       wrongHtml = explainWrong(p, uci);
@@ -170,6 +195,10 @@ export function puzzleView(kind: Kind) {
       const b = (e.target as Element).closest('[data-act]') as HTMLElement | null;
       const s = session;
       if (!b) return;
+      if (b.dataset.act === 'back') {
+        history.back();
+        return;
+      }
       if (b.dataset.act === 'again') {
         session = null;
         void start(true);
@@ -186,6 +215,7 @@ export function puzzleView(kind: Kind) {
         wrongHtml = '';
         persist();
         show();
+        if (narrow()) window.scrollTo({ top: 0, behavior: 'smooth' });
       } else if (b.dataset.act === 'next') {
         s.next();
         wrongHtml = '';

@@ -186,6 +186,9 @@ export class Board {
     if (this.pendingPromo) (this.el.querySelector('[data-promo="q"]') as HTMLElement | null)?.focus();
   }
 
+  /** Вибір фігури щойно відкрито цим самим дотиком: його click не має одразу закрити вікно. */
+  private promoFresh = false;
+
   private sqAt(x: number, y: number): string | null {
     const el = document.elementFromPoint(x, y);
     const b = el instanceof Element ? el.closest('[data-sq]') : null;
@@ -197,6 +200,7 @@ export class Board {
     if (!d) return false;
     if (d.promo) {
       this.pendingPromo = { from, to };
+      this.promoFresh = true;
       this.sel = null;
       this.render();
       return true;
@@ -218,7 +222,10 @@ export class Board {
   private down(e: PointerEvent): void {
     const t = e.target instanceof Element ? e.target : null;
     const pr = t?.closest('[data-promo]') as HTMLElement | null;
-    if (pr || this.pendingPromo) return; // вибір фігури обробляє click
+    if (pr || this.pendingPromo) {
+      this.promoFresh = false; // новий дотик – уже по вікну вибору
+      return; // вибір фігури обробляє click
+    }
     const b = t?.closest('[data-sq]') as HTMLElement | null;
     if (!b || e.button > 0) return;
     const sq = b.dataset.sq!;
@@ -305,6 +312,11 @@ export class Board {
       return;
     }
     if (this.pendingPromo) {
+      // click від того самого дотику, що відкрив вибір, – не скасування
+      if (this.promoFresh) {
+        this.promoFresh = false;
+        return;
+      }
       this.pendingPromo = null; // дотик повз – скасувати перетворення
       this.render();
       return;

@@ -40,6 +40,31 @@ export function pickSession(puzzles: Puzzle[], progress: Map<string, PuzzleProgr
     .slice(0, n);
 }
 
+/** Зівок: фігура під боєм, фігура без захисту або пропущений мат в один-два ходи. */
+export function isZevok(p: Pick<Puzzle, 'type' | 'oppMate'>): boolean {
+  return p.type === 'hung' || p.type === 'loose' || (p.type === 'mate' && !!p.oppMate && p.oppMate <= 2);
+}
+
+export interface Warmup {
+  list: Puzzle[];
+  /** Усі задачі розминки – зівки. false – зівків не вистачило, добрали іншими. */
+  pure: boolean;
+}
+
+/** Розминка: спершу зівки; якщо їх менше, ніж треба, добираємо рештою задач. */
+export function pickWarmup(puzzles: Puzzle[], progress: Map<string, PuzzleProgress>, n: number, seed = 1): Warmup {
+  const z = pickSession(puzzles.filter(isZevok), progress, n, seed);
+  if (z.length >= n) return { list: z, pure: true };
+  const rest = pickSession(puzzles.filter((p) => !isZevok(p)), progress, n - z.length, seed);
+  return { list: [...z, ...rest], pure: rest.length === 0 };
+}
+
+/** Як чесно назвати розминку за наявними задачами: скільки їх буде і чи всі вони зівки. */
+export function warmupInfo(puzzles: Pick<Puzzle, 'type' | 'oppMate'>[], n: number): { count: number; pure: boolean } {
+  const z = puzzles.filter(isZevok).length;
+  return { count: Math.min(n, puzzles.length), pure: z >= Math.min(n, puzzles.length) };
+}
+
 export interface PuzzleResult {
   id: string;
   type: BlunderType;
@@ -87,6 +112,10 @@ export class Session {
     for (const p of puzzles) this.res.set(p.id, { id: p.id, type: p.type, wrong: 0, hinted: false, revealed: false, solved: false, firstTry: false });
   }
 
+  /** Задачі сесії без повторів – у порядку показу. */
+  get puzzles(): Puzzle[] {
+    return this.queue.slice(0, this.total);
+  }
   get current(): Puzzle | null {
     return this.queue[this.pos] ?? null;
   }

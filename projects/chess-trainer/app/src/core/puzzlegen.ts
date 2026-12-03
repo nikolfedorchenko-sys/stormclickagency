@@ -14,10 +14,10 @@ export interface EngineLine {
 export const MIN_GAP = 0.15;
 /** І сильнішим за хід із партії щонайменше на стільки. */
 export const MIN_PLAYED_GAP = 0.15;
-/** Мат зараховуємо як однозначний розв'язок, якщо він не довший за стільки ходів, а другий хід мату не дає. */
+/** Мат зараховуємо як однозначний розв'язок, якщо він не довший за стільки ходів, а другий хід мату не дає. Довші мати в задачі не беремо. */
 export const MAX_MATE = 4;
 
-export type Reject = 'no-eval' | 'single-move' | 'played-is-best' | 'not-unique' | 'played-ok';
+export type Reject = 'no-eval' | 'single-move' | 'played-is-best' | 'not-unique' | 'played-ok' | 'long-mate';
 
 export interface PuzzleInput {
   id: string;
@@ -65,6 +65,7 @@ export function buildPuzzle(x: PuzzleInput): { puzzle: Puzzle } | { reject: Reje
   const wPlayed = x.reply ? 1 - wpMover(x.reply) : 1;
   const bestMate = b.t === 'mate' && b.v > 0;
   const secondMate = s.t === 'mate' && s.v > 0;
+  if (bestMate && b.v > MAX_MATE) return { reject: 'long-mate' };
   if (!(wb - ws >= MIN_GAP || (bestMate && !secondMate && b.v <= MAX_MATE))) return { reject: 'not-unique' };
   const playedMates = !x.reply || (x.reply.t === 'mate' && x.reply.v < 0);
   if (wb - wPlayed < MIN_PLAYED_GAP && !(bestMate && !playedMates)) return { reject: 'played-ok' };
@@ -83,6 +84,8 @@ export function buildPuzzle(x: PuzzleInput): { puzzle: Puzzle } | { reject: Reje
     type, ph: phaseOf(x.fen, x.ply), url: x.url, move: Math.floor(x.ply / 2) + 1,
     ...(bestMate ? { mate: b.v } : {}),
     gap: +(wb - ws).toFixed(2), src: x.src,
+    be: +wb.toFixed(2), pe: +wPlayed.toFixed(2),
+    ...(x.reply && x.reply.t === 'mate' && x.reply.v > 0 ? { oppMate: x.reply.v } : {}),
   };
   return { puzzle };
 }

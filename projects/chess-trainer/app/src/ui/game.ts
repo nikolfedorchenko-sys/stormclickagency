@@ -1,10 +1,10 @@
 import { Chess } from 'chess.js';
 import type { Cleanup } from '../app/router';
 import { findPuzzle, onChange, state } from '../app/store';
-import { ecoName } from '../core/chesscom';
+import { GAME_URL, ecoName } from '../core/chesscom';
 import { esc, numbered, sanHtml } from '../core/notation';
 import { outcomeOf, replay } from '../core/scan';
-import { RESULT_LABEL, TYPE_LABEL } from '../core/texts';
+import { TYPE_LABEL, endText } from '../core/texts';
 import { analyzer } from '../engine/analyzer';
 import { Board } from './board';
 import { gameDate } from './games';
@@ -31,8 +31,8 @@ export function gameView(root: HTMLElement, params: string[], query: URLSearchPa
     k = Math.min(k, g.moves.length);
     scanned = !!g.scan;
     const out = outcomeOf(g);
-    const how = RESULT_LABEL[out === 'win' ? g.opRes : g.myRes] || '';
-    const title = `${out === 'win' ? 'Перемога' : out === 'loss' ? 'Поразка' : 'Нічия'}${how && how !== 'Перемога' ? ` · ${how.toLowerCase()}` : ''}`;
+    const how = endText(out, g.myRes, g.opRes);
+    const title = `${out === 'win' ? 'Перемога' : out === 'loss' ? 'Поразка' : 'Нічия'}${how ? ` · ${esc(how)}` : ''}`;
     const bl = new Map((g.scan?.blunders || []).map((b) => [b.ply, b]));
     const cur = k > 0 ? bl.get(k - 1) : undefined;
     const mineMove = k > 0 && ((k - 1) % 2 === 0 ? 'w' : 'b') === g.col;
@@ -77,12 +77,12 @@ export function gameView(root: HTMLElement, params: string[], query: URLSearchPa
       if (i % 2 === 0) mv += `<em>${i / 2 + 1}.</em>`;
       mv += `<button type="button" data-k="${i + 1}" class="${i + 1 === k ? 'on' : ''}${bl.has(i) ? ' bl' : ''}"${bl.has(i) ? ' title="Груба помилка"' : ''}>${sanHtml(g.moves[i])}</button>`;
     }
-    root.innerHTML = `<div class="pzh"><a class="bk" href="#/games" aria-label="Назад до партій">${icon('chev')}</a><div><span class="lbl">${g.col === 'w' ? 'Білими' : 'Чорними'} проти ${esc(g.opp)} (${g.opR}) · ${gameDate(g)}</span><h1>${title}</h1></div></div>
+    root.innerHTML = `<div class="pzh"><a class="bk" href="#/games" aria-label="Назад до партій">${icon('chev')}</a><div><span class="lbl">${g.col === 'w' ? 'Білими' : 'Чорними'} проти <span class="opn">${esc(g.opp)}</span> (${Number(g.opR) || '?'}) · ${gameDate(g)}</span><h1>${title}</h1></div></div>
       <div class="gv"><div class="g stage"></div>
         <div class="nav4" role="group" aria-label="Гортання ходів"><button class="btn btn-2" type="button" data-nav="first" aria-label="На початок"${k === 0 ? ' disabled' : ''}>${icon('chev2', 'rv')}</button><button class="btn btn-2" type="button" data-nav="prev" aria-label="Попередній хід"${k === 0 ? ' disabled' : ''}>${icon('chev', 'rv')}</button><button class="btn btn-2" type="button" data-nav="next" aria-label="Наступний хід"${k === g.moves.length ? ' disabled' : ''}>${icon('chev')}</button><button class="btn btn-2" type="button" data-nav="last" aria-label="У кінець"${k === g.moves.length ? ' disabled' : ''}>${icon('chev2')}</button></div>
         ${info}${graph}
-        <div class="g mvl" aria-label="Ходи партії">${mv}</div>
-        <div class="meta"><span class="pill">${esc(ecoName(g.eco))}</span><span class="pill">${icon('clock')}${Math.round(parseInt(g.tc, 10) / 60) || '?'} хв</span><a class="pill a" href="${esc(g.url)}" target="_blank" rel="noopener">${icon('link')}На Chess.com</a></div>
+        <div class="g mvl" aria-label="Ходи партії"><div class="mvs">${mv}</div></div>
+        <div class="meta"><span class="pill">${esc(ecoName(g.eco))}</span><span class="pill">${icon('clock')}${Math.round(parseInt(g.tc, 10) / 60) || '?'} хв</span>${GAME_URL.test(g.url) ? `<a class="pill a" href="${esc(g.url)}" target="_blank" rel="noopener">${icon('link')}На Chess.com</a>` : ''}</div>
       </div>`;
     root.querySelector('.stage')!.appendChild(board.el);
     const last: [string, string] | null = k > 0 ? [ucis[k - 1].slice(0, 2), ucis[k - 1].slice(2, 4)] : null;
@@ -95,7 +95,7 @@ export function gameView(root: HTMLElement, params: string[], query: URLSearchPa
     const g = game();
     if (!g) return;
     k = Math.max(0, Math.min(g.moves.length, n));
-    history.replaceState(null, '', `#/games/${id}?ply=${k}`);
+    history.replaceState(null, '', `#/games/${encodeURIComponent(id)}?ply=${k}`);
     const y = window.scrollY;
     render();
     window.scrollTo(0, y);

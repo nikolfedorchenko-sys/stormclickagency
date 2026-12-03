@@ -1,7 +1,7 @@
 import { Chess } from 'chess.js';
 import type { GameRec, Profile } from './types';
 
-export type ApiErrorKind = 'network' | 'notfound' | 'unavailable';
+export type ApiErrorKind = 'network' | 'notfound' | 'unavailable' | 'limited';
 
 export class ApiError extends Error {
   constructor(public kind: ApiErrorKind, msg?: string) {
@@ -16,22 +16,74 @@ export function validNick(s: string): boolean {
   return /^[A-Za-z0-9_-]{3,25}$/.test(s.trim());
 }
 
-type FetchFn = (url: string) => Promise<Response>;
+/** Адреса партії на Chess.com – єдиний вигляд, який приймаємо з API і з резервної копії. */
+export const GAME_URL = /^https:\/\/www\.chess\.com\/game\/(?:live|daily)\/(\d{1,20})$/;
 
-async function getJson(fetchFn: FetchFn, url: string): Promise<any> {
-  let r: Response;
-  try {
-    r = await fetchFn(url);
-  } catch {
-    throw new ApiError('network');
+export type FetchFn = (url: string, init?: { signal?: AbortSignal }) => Promise<Response>;
+
+export interface NetOpts {
+  /** Скільки разів повторити запит після 429, 5xx або обриву мережі. */
+  retries: number;
+  /** Скільки чекати відповіді на один запит, мс. */
+  timeoutMs: number;
+  /** Пауза перед повтором: мс для спроби 1, 2, … */
+  backoffMs: number[];
+  /** Найдовша пауза, на яку погоджуємось за заголовком Retry-After, мс. */
+  maxWaitMs: number;
+  sleep: (ms: number) => Promise<void>;
+}
+
+export const NET: NetOpts = {
+  retries: 2, timeoutMs: 20000, backoffMs: [1500, 4000], maxWaitMs: 15000,
+  sleep: (ms) => new Promise((r) => setTimeout(r, ms)),
+};
+
+/**
+ * Один запит до API з тайм-аутом і повторами. 404 – гравця немає; 429 і 403 – Chess.com обмежив запити;
+ * 5xx і зламана відповідь – сервіс недоступний; обрив або тайм-аут – немає зв'язку.
+ */
+export async function getJson(fetchFn: FetchFn, url: string, net: NetOpts = NET): Promise<any> {
+  let last: ApiError = new ApiError('network');
+  let pause = 0;
+  for (let attempt = 0; attempt <= net.retries; attempt++) {
+    if (attempt > 0) await net.sleep(pause);
+    pause = net.backoffMs[Math.min(attempt, net.backoffMs.length - 1)] ?? 0;
+    const ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = ctl ? setTimeout(() => ctl.abort(), net.timeoutMs) : null;
+    let r: Response;
+    try {
+      r = await fetchFn(url, ctl ? { signal: ctl.signal } : undefined);
+    } catch {
+      last = new ApiError('network');
+      // пристрій сам знає, що мережі немає, – повтори лише затягнуть очікування
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) throw last;
+      continue;
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+    if (r.status === 404) throw new ApiError('notfound');
+    if (r.status === 429) {
+      last = new ApiError('limited', '429');
+      const ra = Number(r.headers?.get?.('retry-after'));
+      if (Number.isFinite(ra) && ra > 0) {
+        if (ra * 1000 > net.maxWaitMs) throw last; // просять чекати довго – не тримаємо людину, продовжимо наступного разу
+        pause = ra * 1000;
+      }
+      continue;
+    }
+    if (r.status === 403) throw new ApiError('limited', '403'); // блокування: повтор лише погіршить
+    if (r.status >= 500) {
+      last = new ApiError('unavailable', String(r.status));
+      continue;
+    }
+    if (!r.ok) throw new ApiError('unavailable', String(r.status));
+    try {
+      return await r.json();
+    } catch {
+      last = new ApiError('unavailable', 'json');
+    }
   }
-  if (r.status === 404) throw new ApiError('notfound');
-  if (!r.ok) throw new ApiError('unavailable', String(r.status));
-  try {
-    return await r.json();
-  } catch {
-    throw new ApiError('unavailable', 'json');
-  }
+  throw last;
 }
 
 const OPENINGS: [RegExp, string][] = [
@@ -49,7 +101,7 @@ const OPENINGS: [RegExp, string][] = [
   [/^Richter-Veresov/, 'Атака Ріхтера – Вересова'],
   [/^Semi-Slav/, 'Напівслов\'янський захист'],
   [/^Danish-Gambit/, 'Данський гамбіт'],
-  [/^Old-Indian/, 'Староіндійський захист'],
+  [/^Old-Indian/, 'Давньоіндійський захист'],
   [/^Petrovs?/, 'Російська партія'],
   [/^Philidor/, 'Захист Філідора'],
   [/^Pirc/, 'Захист Пірца – Уфімцева'],
@@ -72,7 +124,7 @@ const OPENINGS: [RegExp, string][] = [
   [/^Reti/, 'Дебют Реті'],
   [/^Ponziani/, 'Дебют Понціані'],
   [/^Englund/, 'Гамбіт Енглунда'],
-  [/^Nimzowitsch-Defense/, 'Захист Німцовича'],
+  [/^Nimzowitsch-Defense/, 'Дебют Німцовича'],
   [/^Owens?/, 'Захист Оуена'],
   [/^Mieses/, 'Дебют Мізеса'],
   [/^Polish/, 'Дебют Сокольського'],
@@ -97,6 +149,10 @@ export function ecoName(slug: string | null): string {
 /** Перетворює партію з відповіді API на запис застосунку. null – не рапід, не класичні шахи або зламаний PGN. */
 export function parseGame(raw: any, nick: string): GameRec | null {
   if (!raw || raw.time_class !== 'rapid' || raw.rules !== 'chess' || !raw.pgn || !raw.white || !raw.black) return null;
+  // id та адреса потрапляють у посилання – приймаємо лише справжню адресу партії
+  const um = GAME_URL.exec(String(raw.url));
+  if (!um) return null;
+  const num = (v: unknown) => (Number.isFinite(+(v as number)) ? Math.round(+(v as number)) : 0);
   const me = nick.toLowerCase();
   const col = String(raw.white.username).toLowerCase() === me ? 'w' : String(raw.black.username).toLowerCase() === me ? 'b' : null;
   if (!col) return null;
@@ -120,9 +176,9 @@ export function parseGame(raw: any, nick: string): GameRec | null {
     const opp = col === 'w' ? raw.black : raw.white;
     const eco = (raw.pgn.match(/\[ECOUrl "[^"]*\/openings\/([^"]+)"/) || [])[1] || null;
     return {
-      id: String(raw.url).split('/').pop()!, url: String(raw.url), end: +raw.end_time, col,
-      myRes: String(mine.result), opRes: String(opp.result), myR: +mine.rating, opR: +opp.rating,
-      opp: String(opp.username), tc: String(raw.time_control), eco, moves: hist, clk,
+      id: um[1], url: um[0], end: num(raw.end_time), col,
+      myRes: String(mine.result), opRes: String(opp.result), myR: num(mine.rating), opR: num(opp.rating),
+      opp: String(opp.username).slice(0, 40), tc: String(raw.time_control).slice(0, 20), eco, moves: hist, clk,
     };
   } catch {
     return null;
@@ -132,42 +188,63 @@ export function parseGame(raw: any, nick: string): GameRec | null {
 export interface SyncResult {
   profile: Profile;
   games: GameRec[];
+  /** Чи дійшли до кінця: false – зупинились на помилці, error каже якій. */
+  complete: boolean;
+  error?: ApiErrorKind;
+}
+
+export interface SyncHooks {
+  /** Гравця знайдено, список місяців відомий. Викликається до першого місяця. */
+  onStart?: (profile: Profile, total: number) => void | Promise<void>;
+  /** Один місяць завантажено: його партії та профіль, у якому цей місяць уже позначено як завантажений. */
+  onMonth?: (games: GameRec[], profile: Profile, done: number, total: number) => void | Promise<void>;
 }
 
 /**
- * Завантажує рейтинг і рапід-партії гравця. Місяці, які вже лежать у profile.archives, не качає вдруге;
- * останній місяць перечитує завжди – у ньому з'являються нові партії.
+ * Завантажує рейтинг і рапід-партії гравця – місяць за місяцем, по одному запиту за раз.
+ * Місяці, які вже лежать у profile.archives, не качає вдруге; останній місяць перечитує завжди – у ньому з'являються нові партії.
+ * Після кожного місяця викликає onMonth, щоб уже завантажене збереглось. Якщо місяць не вдався,
+ * повертає те, що встигли, з complete=false: наступний виклик продовжить із того самого місяця.
+ * Помилка до першого місяця (нік, мережа) кидається як ApiError.
  */
-export async function syncPlayer(
-  nick: string, prev: Profile | null, fetchFn: FetchFn, onProgress?: (done: number, total: number) => void,
-): Promise<SyncResult> {
+export async function syncPlayer(nick: string, prev: Profile | null, fetchFn: FetchFn, hooks: SyncHooks = {}, net: NetOpts = NET): Promise<SyncResult> {
   const n = encodeURIComponent(nick.trim().toLowerCase());
-  const stats = await getJson(fetchFn, `${API}${n}/stats`);
-  const arch = await getJson(fetchFn, `${API}${n}/games/archives`);
-  const all: string[] = Array.isArray(arch.archives) ? arch.archives : [];
-  const known = new Set(prev && prev.nick.toLowerCase() === nick.trim().toLowerCase() ? prev.archives : []);
-  const todo = all.filter((u, i) => i === all.length - 1 || !known.has(u)).reverse();
+  const stats = await getJson(fetchFn, `${API}${n}/stats`, net);
+  const arch = await getJson(fetchFn, `${API}${n}/games/archives`, net);
+  const all: string[] = (Array.isArray(arch.archives) ? arch.archives : []).filter((u: unknown) => typeof u === 'string' && u.startsWith(`${API}`));
+  const same = !!prev && prev.nick.toLowerCase() === nick.trim().toLowerCase();
+  const known = new Set(same ? prev!.archives : []);
+  const lastUrl = all[all.length - 1];
+  const todo = all.filter((u) => u === lastUrl || !known.has(u)).reverse();
+  const rapid = stats.chess_rapid || {};
+  const numOrNull = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? Math.round(v) : null);
+  const profile: Profile = {
+    nick: nick.trim(),
+    rating: numOrNull(rapid.last?.rating),
+    best: numOrNull(rapid.best?.rating),
+    tactics: numOrNull(stats.tactics?.highest?.rating),
+    fetchedAt: same ? prev!.fetchedAt : 0,
+    archives: all.filter((u) => known.has(u) && u !== lastUrl),
+  };
+  await hooks.onStart?.({ ...profile }, todo.length);
   const games: GameRec[] = [];
   let done = 0;
-  onProgress?.(0, todo.length);
   for (const url of todo) {
-    const m = await getJson(fetchFn, url);
-    for (const raw of m.games || []) {
-      const g = parseGame(raw, nick);
-      if (g) games.push(g);
+    let m: any;
+    try {
+      m = await getJson(fetchFn, url, net);
+    } catch (e) {
+      return { profile, games, complete: false, error: e instanceof ApiError ? e.kind : 'unavailable' };
     }
-    onProgress?.(++done, todo.length);
+    const month: GameRec[] = [];
+    for (const raw of Array.isArray(m.games) ? m.games : []) {
+      const g = parseGame(raw, nick);
+      if (g) month.push(g);
+    }
+    games.push(...month);
+    if (url !== lastUrl) profile.archives = [...profile.archives, url];
+    await hooks.onMonth?.(month, { ...profile }, ++done, todo.length);
   }
-  const rapid = stats.chess_rapid || {};
-  return {
-    profile: {
-      nick: nick.trim(),
-      rating: rapid.last?.rating ?? null,
-      best: rapid.best?.rating ?? null,
-      tactics: stats.tactics?.highest?.rating ?? null,
-      fetchedAt: Date.now(),
-      archives: all.slice(0, -1),
-    },
-    games,
-  };
+  profile.fetchedAt = Date.now();
+  return { profile, games, complete: true };
 }
