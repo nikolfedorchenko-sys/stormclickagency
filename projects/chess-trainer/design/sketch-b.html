@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="uk" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Шлях до 2100 – ескіз B: Скляний пульт</title>
+<script>(function(){var q=new URLSearchParams(location.search).get('theme');var t=q||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',t);})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geologica:wght@400;500;600;700&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:var(--font-body);color:var(--text);background:var(--bg);line-height:1.5;font-size:16px;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+h1,h2,h3,h4,p,ul,ol{margin:0;padding:0}
+ul,ol{list-style:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+a{color:inherit;text-decoration:none}
+.ic{width:24px;height:24px;flex:none}
+.fg{width:1.05em;height:1.05em;vertical-align:-.17em;fill:currentColor;stroke:none;--pd:var(--fg-cut,transparent);display:inline-block;margin-right:.02em}
+.nowrap{white-space:nowrap}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* Дошка */
+.board{display:grid;grid-template-columns:repeat(8,1fr);aspect-ratio:1;position:relative;border-radius:var(--board-r,12px);overflow:hidden;width:100%}
+.sq{position:relative;aspect-ratio:1;min-width:0}
+.sq.l{background:var(--sq-l)}
+.sq.d{background:var(--sq-d)}
+.sq.lm::before{content:"";position:absolute;inset:0;background:var(--sq-last)}
+.sq.mk::after{content:"";position:absolute;inset:6%;border-radius:50%;border:3px solid var(--sq-mark)}
+.pc{position:absolute;inset:3%;width:94%;height:94%;stroke-width:2.6;stroke-linejoin:round;filter:drop-shadow(0 2px 1.500px var(--pc-shadow))}
+.pc-w{fill:url(#gw);stroke:var(--pws);--pd:var(--pws)}
+.pc-b{fill:url(#gb);stroke:var(--pbs);--pd:var(--pbd)}
+.coord{position:absolute;font-size:10px;line-height:1;font-weight:700;font-family:var(--font-body);pointer-events:none}
+.coord.cr{top:3px;left:3px}
+.coord.cf{bottom:3px;right:4px}
+.sq.l .coord{color:var(--sq-d-ink)}
+.sq.d .coord{color:var(--sq-l-ink)}
+.arrows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.arrows line{stroke:var(--arrow);stroke-width:.17;stroke-linecap:round}
+.arrows polygon{fill:var(--arrow)}
+.board.mini .coord{display:none}
+.board.mini .pc{stroke-width:3.4;filter:none}
+
+/* Шапка ескізу */
+.sheet-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;max-width:1280px;margin:0 auto}
+.sheet-top .nm{font-size:14px;font-weight:600;color:var(--muted);min-width:0}
+.sheet-top .nm b{color:var(--text);font-weight:700}
+.theme-btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;background:var(--surface);color:var(--text);font-size:14px;font-weight:600;box-shadow:var(--shadow-1);border:1px solid var(--line);flex:none}
+.theme-btn .ic{width:20px;height:20px}
+:root[data-theme="light"] .theme-btn .i-sun,:root[data-theme="dark"] .theme-btn .i-moon{display:none}
+.screen-tag{max-width:1280px;margin:0 auto;padding:28px 16px 12px;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+@media(min-width:900px){.screen-tag{padding:56px 24px 16px}.sheet-top{padding:20px 24px}}
+
+:root{
+  --font-head:'Geologica',system-ui,sans-serif;--font-body:'Onest',system-ui,sans-serif;
+  --bg:#E6F0F1;--surface:#F4F9F9;--text:#0C2226;--muted:#3F5C63;--line:rgba(12,34,38,.10);
+  --glass:rgba(255,255,255,.62);--glass-2:rgba(255,255,255,.82);--glass-line:rgba(255,255,255,.9);--hi:rgba(255,255,255,.9);
+  --well:rgba(12,60,66,.08);
+  --acc-1:#0A7780;--acc-2:#12A391;--acc-text:#07656D;--on-acc:#FFFFFF;--acc-soft:rgba(10,119,128,.11);--acc-glow:rgba(10,140,140,.42);
+  --blob-1:rgba(64,200,196,.42);--blob-2:rgba(120,224,190,.38);--blob-3:rgba(140,200,230,.35);
+  --shadow-1:0 1px 2px rgba(12,34,38,.05),0 18px 36px -22px rgba(8,70,76,.45);
+  --shadow-2:0 2px 4px rgba(12,34,38,.06),0 36px 60px -30px rgba(8,90,96,.6);
+  --sq-l:#E3EFF0;--sq-d:#5E9BA3;--sq-l-ink:#EEF6F6;--sq-d-ink:#3D7780;--sq-last:rgba(20,220,190,.5);--sq-mark:#0A7780;--arrow:rgba(4,84,92,.92);
+  --pw1:#FFFFFF;--pw2:#CFE2E4;--pws:#143A40;--pb1:#33555B;--pb2:#0A1F23;--pbs:#051316;--pbd:#B9D8DB;--pc-shadow:rgba(4,40,44,.4);
+  --board-r:14px;--fg-cut:var(--surface);
+}
+:root[data-theme="dark"]{
+  --bg:#061114;--surface:#0F2327;--text:#E9F6F7;--muted:#9FBBC0;--line:rgba(200,240,244,.10);
+  --glass:rgba(160,220,226,.07);--glass-2:rgba(160,220,226,.12);--glass-line:rgba(190,240,244,.14);--hi:rgba(255,255,255,.10);
+  --well:rgba(0,0,0,.32);
+  --acc-1:#45D6D0;--acc-2:#63E6BE;--acc-text:#5ADFD8;--on-acc:#04201F;--acc-soft:rgba(69,214,208,.13);--acc-glow:rgba(60,214,200,.45);
+  --blob-1:rgba(20,150,150,.42);--blob-2:rgba(30,150,120,.30);--blob-3:rgba(30,100,150,.30);
+  --shadow-1:0 20px 40px -24px rgba(0,0,0,.8);
+  --shadow-2:0 40px 70px -30px rgba(0,0,0,.9);
+  --sq-l:#B5D3D6;--sq-d:#34737C;--sq-l-ink:#D5E8EA;--sq-d-ink:#24565E;--sq-last:rgba(60,240,210,.5);--sq-mark:#5ADFD8;--arrow:rgba(3,60,66,.95);
+  --pw1:#FFFFFF;--pw2:#C6DCDF;--pws:#0E2E33;--pb1:#294A50;--pb2:#06171A;--pbs:#020C0E;--pbd:#A9CDD1;--pc-shadow:rgba(0,20,24,.55);
+}
+body{background:radial-gradient(520px 420px at 12% 4%,var(--blob-1),transparent 70%),radial-gradient(620px 520px at 96% 22%,var(--blob-2),transparent 70%),radial-gradient(700px 600px at 30% 60%,var(--blob-3),transparent 70%),radial-gradient(600px 520px at 90% 92%,var(--blob-1),transparent 70%),var(--bg)}
+h1,h2,h3,.hf{font-family:var(--font-head);font-weight:600;letter-spacing:-.015em;line-height:1.15}
+.app{max-width:1280px;margin:0 auto}
+.main{padding:8px 16px 16px}
+.rail{display:none}
+.g{background:var(--glass);border:1px solid var(--glass-line);border-radius:20px;box-shadow:inset 0 1px 0 var(--hi),var(--shadow-1);-webkit-backdrop-filter:blur(22px) saturate(1.3);backdrop-filter:blur(22px) saturate(1.3);padding:18px;position:relative}
+.ico{display:grid;place-items:center;width:46px;height:46px;border-radius:15px;background:linear-gradient(150deg,var(--acc-2),var(--acc-1));color:var(--on-acc);box-shadow:inset 0 1.500px 0 rgba(255,255,255,.55),inset 0 -5px 9px rgba(0,0,0,.22),0 10px 18px -8px var(--acc-glow);flex:none}
+.ico .pc{position:static;width:32px;height:32px}
+.ico.q{background:var(--glass-2);color:var(--acc-text);box-shadow:inset 0 1.500px 0 var(--hi),inset 0 -4px 8px var(--well),0 8px 16px -10px rgba(0,0,0,.4)}
+.lbl{font-size:13px;font-weight:600;color:var(--muted);letter-spacing:.02em}
+.pill{display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:0 12px;border-radius:999px;background:var(--well);font-size:14px;font-weight:600;white-space:nowrap}
+.pill .ic{width:16px;height:16px}
+.pill.a{background:var(--acc-soft);color:var(--acc-text)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:16px;font-weight:600;font-size:16px;white-space:nowrap}
+.btn .ic{width:20px;height:20px}
+.btn-1{background:linear-gradient(160deg,var(--acc-2),var(--acc-1));color:var(--on-acc);box-shadow:inset 0 1.500px 0 rgba(255,255,255,.45),inset 0 -4px 8px rgba(0,0,0,.16),0 14px 24px -10px var(--acc-glow)}
+.btn-2{background:var(--glass-2);border:1px solid var(--glass-line);box-shadow:inset 0 1px 0 var(--hi),var(--shadow-1)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 2px 16px}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--font-head);font-weight:600;font-size:17px}
+.brand .ico{width:40px;height:40px;border-radius:13px}
+.brand .ico .pc{width:28px;height:28px}
+
+/* Сьогодні */
+.bento{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.hero,.plan,.focus{grid-column:1 / -1}
+.hero{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;padding:20px}
+.ring{position:relative;width:112px;height:112px}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg);filter:drop-shadow(0 6px 10px var(--acc-glow))}
+.ring .tr{stroke:var(--well);fill:none}
+.ring .pr{stroke:url(#gacc);fill:none;stroke-linecap:round}
+.ring .c{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font-family:var(--font-head)}
+.ring .c b{font-size:30px;font-weight:600;line-height:1}
+.ring .c span{font-size:13px;color:var(--muted);font-weight:500;font-family:var(--font-body)}
+.hero h1{font-size:30px;margin:2px 0 6px}
+.hero p{font-size:15px;color:var(--muted)}
+.hero .btn{grid-column:1 / -1}
+.num{font-family:var(--font-head);font-weight:600;font-size:38px;line-height:1;letter-spacing:-.02em;margin:10px 0 2px}
+.rate .goal{font-size:15px;font-weight:600;color:var(--acc-text)}
+.route{display:grid;grid-template-columns:repeat(4,1fr);margin-top:16px;position:relative}
+.route::before{content:"";position:absolute;left:8px;right:8px;top:7px;height:4px;border-radius:4px;background:var(--well)}
+.route li{position:relative;font-size:12.500px;font-weight:600;color:var(--muted);padding-top:22px}
+.route li::before{content:"";position:absolute;top:1px;left:0;width:16px;height:16px;border-radius:50%;background:var(--surface);border:3px solid var(--line);box-shadow:inset 0 1px 0 var(--hi)}
+.route li.me{color:var(--acc-text)}
+.route li.me::before{background:linear-gradient(150deg,var(--acc-2),var(--acc-1));border-color:var(--surface);box-shadow:0 0 0 4px var(--acc-soft),0 6px 12px -2px var(--acc-glow)}
+.route li:nth-child(2){text-align:center}.route li:nth-child(2)::before{left:calc(33% - 3px)}
+.route li:nth-child(3){text-align:center}.route li:nth-child(3)::before{left:calc(67% - 13px)}
+.route li:last-child{text-align:right}.route li:last-child::before{left:auto;right:0}
+.strk .days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:16px}
+.strk .days li{display:grid;justify-items:center;gap:5px;font-size:12.500px;font-weight:600;color:var(--muted)}
+.strk .days i{width:14px;height:14px;border-radius:50%;background:var(--well);box-shadow:inset 0 1px 2px rgba(0,0,0,.15)}
+.strk .days .y i{background:linear-gradient(150deg,var(--acc-2),var(--acc-1));box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 4px 8px -2px var(--acc-glow)}
+.strk .days .td i{background:transparent;box-shadow:0 0 0 2.500px var(--acc-1) inset}
+.strk .days .td{color:var(--acc-text)}
+.plan h2{font-size:20px;padding:12px 4px 12px;display:flex;justify-content:space-between;align-items:baseline}
+.plan h2 span{font-family:var(--font-body);font-size:14px;font-weight:500;color:var(--muted);letter-spacing:0}
+.blks{display:grid;gap:12px}
+.blk{display:grid;grid-template-columns:auto 1fr auto;gap:4px 14px;align-items:start}
+.blk h3{font-size:18px;margin:2px 0 4px}
+.blk p{font-size:15px;color:var(--muted)}
+.blk.now{background:var(--glass-2);box-shadow:inset 0 1px 0 var(--hi),0 0 0 1.500px var(--acc-1),0 24px 40px -22px var(--acc-glow)}
+.blk.done h3{color:var(--muted)}
+.blk .x{grid-column:2 / -1;margin-top:10px;display:flex;gap:14px;align-items:center}
+.blk .board{width:116px;flex:none;border-radius:10px;box-shadow:0 0 0 4px var(--glass-2),0 14px 22px -12px rgba(0,0,0,.5)}
+.blk .mv{font-weight:600;font-size:15px}
+.blk .mv s{color:var(--muted);font-weight:500}
+.focus{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center}
+.donut{position:relative;width:84px;height:84px}
+.donut svg{width:100%;height:100%;transform:rotate(-90deg)}
+.donut .tr{stroke:var(--well);fill:none}
+.donut .pr{stroke:url(#gacc);fill:none;stroke-linecap:round}
+.donut b{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--font-head);font-size:20px;font-weight:600}
+.focus h3{font-size:18px;margin:2px 0 4px}
+.focus p{font-size:15px;color:var(--muted)}
+
+/* Задача */
+.pzh{display:flex;align-items:center;gap:12px;padding:0 0 12px}
+.pzh .bk{display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:var(--glass-2);border:1px solid var(--glass-line);box-shadow:var(--shadow-1);flex:none}
+.pzh .bk .ic{transform:rotate(180deg);width:20px;height:20px}
+.pzh h1{font-size:20px}
+.pzh .lbl{display:block}
+.dots{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;margin-bottom:14px}
+.dots i{height:8px;border-radius:8px;background:var(--well);box-shadow:inset 0 1px 2px rgba(0,0,0,.14)}
+.dots .y{background:linear-gradient(90deg,var(--acc-1),var(--acc-2));box-shadow:0 4px 8px -3px var(--acc-glow)}
+.dots .c{background:var(--acc-soft);box-shadow:0 0 0 2px var(--acc-1) inset}
+.pz{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.ask{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center}
+.ask .ico{width:52px;height:52px;background:linear-gradient(150deg,#FFFFFF,#CFE2E4)}
+.ask .ico .pc{width:38px;height:38px}
+.ask h2{font-size:21px}
+.ask p{grid-column:1 / -1;color:var(--muted);font-size:16px}
+.stage{padding:10px;border-radius:22px;position:relative}
+.stage::after{content:"";position:absolute;left:8%;right:8%;bottom:-14px;height:36px;border-radius:50%;background:var(--acc-glow);filter:blur(22px);z-index:-1}
+.stage .board{box-shadow:0 0 0 1px var(--line)}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.calm{grid-column:1 / -1;display:flex;gap:8px;align-items:center;font-size:14px;color:var(--muted);padding:0 4px}
+.calm .ic{width:18px;height:18px;color:var(--acc-text)}
+.chk h3{font-size:17px;margin-bottom:12px}
+.chk ol{display:grid;gap:10px}
+.chk li{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;font-size:16px}
+.chk .ico{width:36px;height:36px;border-radius:12px;font-family:var(--font-head);font-weight:600;font-size:16px}
+.moves{font-size:16px;line-height:2;padding:14px 18px}
+.moves .lbl{display:block;line-height:1.4;margin-bottom:4px}
+.moves .m{display:inline-block;white-space:nowrap;margin-right:10px}
+.moves .m em{font-style:normal;color:var(--muted);margin-right:4px}
+.moves .last{background:var(--acc-soft);color:var(--acc-text);border-radius:8px;padding:2px 7px;font-weight:600}
+
+/* Слабкі місця */
+.gh{padding:4px 2px 16px}
+.gh h1{font-size:30px;margin:4px 0 8px}
+.gh p{color:var(--muted);font-size:16px;max-width:56ch}
+.dgb{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.dgb .w2{grid-column:1 / -1}
+.main1{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;background:var(--glass-2)}
+.main1 .donut{width:120px;height:120px}
+.main1 .donut b{font-size:30px}
+.main1 h2{font-size:21px;margin:4px 0 6px}
+.main1 p{font-size:15px;color:var(--muted)}
+.st .num{font-size:40px}
+.st p{font-size:15px;color:var(--muted);margin-top:6px}
+.st h3{font-size:16px;font-family:var(--font-body);font-weight:600;letter-spacing:0;margin-top:4px;line-height:1.3}
+.phase{display:flex;gap:4px;height:12px;margin-top:14px}
+.phase i{border-radius:6px;background:var(--well);box-shadow:inset 0 1px 2px rgba(0,0,0,.12)}
+.phase .y{background:linear-gradient(90deg,var(--acc-1),var(--acc-2));box-shadow:0 5px 10px -4px var(--acc-glow)}
+.phl{display:flex;justify-content:space-between;font-size:13px;font-weight:600;color:var(--muted);margin-top:8px}
+.clk{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center}
+.dial{width:96px;height:96px;border-radius:50%;background:conic-gradient(var(--well) 0 50%,var(--acc-1) 50%,var(--acc-2) 100%);box-shadow:inset 0 2px 0 var(--hi),0 14px 24px -12px var(--acc-glow);position:relative;border:4px solid var(--glass-2)}
+.dial::before{content:"";position:absolute;inset:26%;border-radius:50%;background:var(--surface);box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.dial::after{content:"";position:absolute;left:50%;top:10%;width:3px;height:40%;margin-left:-1.500px;border-radius:3px;background:var(--text);transform-origin:50% 100%;transform:rotate(180deg)}
+.vs{display:grid;gap:10px;margin-top:14px;font-size:14px;font-weight:600}
+.vs div{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center}
+.vs .pcw{width:32px;height:32px;position:relative;border-radius:9px;background:var(--sq-d);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 6px 10px -6px rgba(0,0,0,.5)}
+.vs .pcw .pc{inset:0;width:100%;height:100%}
+.vs .m{height:10px;border-radius:10px;background:var(--well);overflow:hidden}
+.vs .m i{display:block;height:100%;border-radius:10px;background:linear-gradient(90deg,var(--acc-1),var(--acc-2))}
+.vs span:last-child{color:var(--muted)}
+.resb{display:flex;height:12px;gap:4px;margin-top:14px}
+.resb i{border-radius:6px}
+.resb .w{background:linear-gradient(90deg,var(--acc-1),var(--acc-2))}
+.resb .d{background:var(--well)}
+.resb .l{background:var(--text);opacity:.75}
+.resl{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--muted);margin-top:10px}
+.resl b{color:var(--text);font-family:var(--font-head);font-size:18px;margin-right:5px}
+.go{background:linear-gradient(150deg,var(--acc-1),var(--acc-2));color:var(--on-acc);border-color:transparent;display:grid;gap:12px}
+.go h2{font-size:22px}
+.go p{font-size:16px;opacity:.94}
+.go .btn{background:var(--surface);color:var(--text);justify-self:start;box-shadow:0 12px 24px -12px rgba(0,0,0,.5)}
+.go .lbl{color:inherit;opacity:.85}
+
+/* Док – телефон */
+.dock{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:4px 12px 12px;padding:6px;border-radius:22px;background:var(--glass-2);border:1px solid var(--glass-line);box-shadow:inset 0 1px 0 var(--hi),var(--shadow-2);-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px)}
+.dock a{display:grid;justify-items:center;gap:2px;min-height:50px;padding-top:6px;font-size:12.500px;font-weight:600;color:var(--muted);border-radius:16px}
+.dock a.on{background:linear-gradient(160deg,var(--acc-2),var(--acc-1));color:var(--on-acc);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 10px 18px -10px var(--acc-glow)}
+.dock .ic{width:22px;height:22px}
+
+@media(min-width:900px){
+  .app{display:grid;grid-template-columns:88px 1fr;gap:24px;padding:0 24px}
+  .dock{display:none}
+  .rail{display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px 0;border-radius:24px;background:var(--glass);border:1px solid var(--glass-line);box-shadow:inset 0 1px 0 var(--hi),var(--shadow-1);-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);align-self:start;position:sticky;top:16px}
+  .rail .ico{margin-bottom:14px}
+  .rail a{display:grid;justify-items:center;gap:3px;width:72px;min-height:60px;padding-top:9px;border-radius:16px;font-size:12.500px;font-weight:600;color:var(--muted)}
+  .rail a.on{background:var(--glass-2);color:var(--acc-text);box-shadow:inset 0 1px 0 var(--hi),var(--shadow-1)}
+  .main{padding:0;min-width:0}
+  .top{padding:10px 4px 20px}
+  .top .brand .ico{display:none}
+  .brand{font-size:20px}
+  .g{padding:24px}
+  .bento{grid-template-columns:repeat(12,1fr);gap:20px}
+  .hero{grid-column:span 5;grid-template-columns:auto 1fr;padding:28px;gap:24px}
+  .ring{width:148px;height:148px}
+  .ring .c b{font-size:40px}
+  .hero h1{font-size:40px}
+  .hero p{font-size:16px}
+  .hero .btn{grid-column:2;justify-self:start}
+  .rate{grid-column:span 4}
+  .strk{grid-column:span 3}
+  .num{font-size:52px}
+  .plan{grid-column:span 8}
+  .blks{grid-template-columns:1fr 1fr;gap:20px}
+  .focus{grid-column:span 4;grid-template-columns:1fr;align-self:start;margin-top:52px;justify-items:start}
+  .focus .donut{width:132px;height:132px}
+  .focus .donut b{font-size:32px}
+  .focus h3{font-size:22px}
+  .focus p{font-size:16px}
+  .pz{grid-template-columns:minmax(0,600px) minmax(0,1fr);gap:20px 32px;align-items:start}
+  .pz .stage{grid-column:1;grid-row:1 / span 5;padding:16px}
+  .pz > :not(.stage){grid-column:2}
+  .pzh h1{font-size:26px}
+  .ask h2{font-size:26px}
+  .coord{font-size:12px}
+  .gh h1{font-size:44px}
+  .gh p{font-size:18px}
+  .dgb{grid-template-columns:repeat(12,1fr);gap:20px}
+  .dgb .w2{grid-column:span 6}
+  .dgb .c4{grid-column:span 4}
+  .dgb .c3{grid-column:span 3}
+  .dgb .c5{grid-column:span 5}
+  .dgb .c6{grid-column:span 6}
+  .dgb .c8{grid-column:span 8}
+  .main1{padding:28px;gap:24px}
+  .main1 .donut{width:168px;height:168px}
+  .main1 .donut b{font-size:44px}
+  .main1 h2{font-size:28px}
+  .main1 p{font-size:16px}
+  .st .num{font-size:56px}
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<linearGradient id="gw" x1="0.2" y1="0" x2="0.8" y2="1"><stop offset="0" style="stop-color:var(--pw1)"/><stop offset="1" style="stop-color:var(--pw2)"/></linearGradient>
+<linearGradient id="gb" x1="0.2" y1="0" x2="0.8" y2="1"><stop offset="0" style="stop-color:var(--pb1)"/><stop offset="1" style="stop-color:var(--pb2)"/></linearGradient>
+<symbol id="p-p" viewBox="0 0 100 100">
+  <path d="M50 16a14 14 0 0 1 9.5 24.3c4.8 1.2 7.5 3.4 7.5 6.2 0 2.4-2.6 4.2-6.6 5.2C61.6 62 66 69 74 76H26c8-7 12.400-14 13.600-24.300-4-1-6.600-2.800-6.600-5.200 0-2.800 2.700-5 7.500-6.200A14 14 0 0 1 50 16z"/>
+  <rect x="20" y="76" width="60" height="12" rx="6"/>
+</symbol>
+<symbol id="p-r" viewBox="0 0 100 100">
+  <path d="M26 16h11v8h8v-8h10v8h8v-8h11v19l-7 7v27l8 8H25l8-8V42l-7-7z"/>
+  <rect x="19" y="76" width="62" height="12" rx="5"/>
+  <path d="M34 42h32" style="fill:none;stroke:var(--pd);stroke-width:3.2;stroke-linecap:round"/>
+</symbol>
+<symbol id="p-b" viewBox="0 0 100 100">
+  <circle cx="50" cy="13" r="5.500"/>
+  <path d="M50 18c13 10 18 20 18 30 0 8-5 13.500-9 16H41c-4-2.500-9-8-9-16 0-10 5-20 18-30z"/>
+  <path d="M40 64h20c0 6 6 9 14 13H26c8-4 14-7 14-13z"/>
+  <rect x="20" y="76" width="60" height="12" rx="6"/>
+  <path d="M57 30L46 46" style="fill:none;stroke:var(--pd);stroke-width:3.2;stroke-linecap:round"/>
+</symbol>
+<symbol id="p-q" viewBox="0 0 100 100">
+  <path d="M19 36l13 17 4-28 9 26 5-30 5 30 9-26 4 28 13-17-10 34H29z"/>
+  <circle cx="19" cy="33" r="5"/><circle cx="36" cy="23" r="5"/><circle cx="50" cy="19" r="5"/><circle cx="64" cy="23" r="5"/><circle cx="81" cy="33" r="5"/>
+  <path d="M29 68h42c-1 4 1 6 5 9H24c4-3 6-5 5-9z"/>
+  <rect x="18" y="76" width="64" height="12" rx="6"/>
+</symbol>
+<symbol id="p-k" viewBox="0 0 100 100">
+  <path d="M46.500 6h7v6.500h6.500v7h-6.500V28h-7v-8.500H40v-7h6.500z"/>
+  <path d="M50 27c-7 0-9.500 6-6.500 12C36 32 19 33 20 48c.7 9 9 13 11 21h38c2-8 10.300-12 11-21 1-15-16-16-23.500-9 3-6 .5-12-6.500-12z"/>
+  <path d="M29 68h42c-1 4 1 6 5 9H24c4-3 6-5 5-9z"/>
+  <rect x="18" y="76" width="64" height="12" rx="6"/>
+  <path d="M50 44v16" style="fill:none;stroke:var(--pd);stroke-width:3.2;stroke-linecap:round"/>
+</symbol>
+<symbol id="p-n" viewBox="0 0 100 100">
+  <path d="M27 77c0-15 17-19 18-31l-9 5c-6 4-15 3-17-3-1-4 3-7 7-12l11-15 1-12 10 9c18 3 29 24 26 59z"/>
+  <rect x="19" y="76" width="62" height="12" rx="6"/>
+  <circle cx="39" cy="32" r="3" style="fill:var(--pd);stroke:none"/>
+  <path d="M60 30c8 8 10 22 9 38" style="fill:none;stroke:var(--pd);stroke-width:3.2;stroke-linecap:round"/>
+</symbol>
+</defs></svg>
+<header class="sheet-top">
+  <div class="nm"><b>Ескіз B</b> · Скляний пульт</div>
+  <button class="theme-btn" type="button" id="themeBtn" aria-label="Перемкнути тему"><svg class="ic i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.500v2.500M12 19v2.500M2.5 12H5M19 12h2.500M5.3 5.300l1.8 1.800M16.9 16.900l1.8 1.800M5.3 18.700l1.8-1.800M16.9 7.100l1.8-1.8"/></svg><svg class="ic i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.500A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.500z"/></svg><span id="themeTxt">Тема</span></button>
+</header>
+<main>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="gacc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--acc-2)"/><stop offset="1" style="stop-color:var(--acc-1)"/></linearGradient></defs></svg><div class="screen-tag">Екран 1 · Сьогодні</div>
+<section class="app"><nav class="rail" aria-label="Розділи"><span class="ico"><svg class="pc pc-w " viewBox="0 0 100 100" aria-hidden="true"><use href="#p-n"/></svg></span><a href="#" class="on"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v8.500a1 1 0 0 1-1 1h-4.500V14h-5v6.500H5a1 1 0 0 1-1-1z"/></svg>Сьогодні</a><a href="#" class=""><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.500C6.5 4.5 9.5 4.5 12 6c2.5-1.5 5.5-1.5 8-.5v13c-2.5-1-5.5-1-8 .5-2.5-1.5-5.5-1.5-8-.5z"/><path d="M12 6v13"/></svg>Заняття</a><a href="#" class=""><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 4v16M4 12h16"/></svg>Дебюти</a><a href="#" class=""><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 20V10M10 20V4.500M15.5 20v-7M20.5 20V8"/></svg>Партії</a></nav>
+<div class="main">
+  <div class="top"><div class="brand"><span class="ico"><svg class="pc pc-w " viewBox="0 0 100 100" aria-hidden="true"><use href="#p-n"/></svg></span>Шлях до 2100</div><span class="pill a"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21c-3.9 0-6.5-2.6-6.5-6.2 0-2.5 1.4-4.2 2.8-5.8.4 1.4 1.2 2.2 2.2 2.600C10 8 11.5 5 14 3c.2 3 1.6 4.6 2.9 6.3 1 1.3 1.6 2.9 1.6 5 0 4-2.6 6.7-6.5 6.700z"/></svg>5 днів</span></div>
+  <div class="bento">
+    <section class="g hero">
+      <div class="ring" role="img" aria-label="Зроблено 15 хвилин зі 100"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="tr" cx="50" cy="50" r="44" stroke-width="10"/><circle class="pr" cx="50" cy="50" r="44" stroke-width="10" stroke-dasharray="41.5 276.5"/></svg><div class="c"><b>15</b><span>зі 100 хв</span></div></div>
+      <div><span class="lbl">Середа, 2 грудня</span><h1>Сьогодні</h1><p>Розминка є. Далі – урок «Перевірка перед ходом».</p></div>
+      <a class="btn btn-1" href="#"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5.500v13l10.5-6.500z" fill="currentColor"/></svg>Почати урок · 25 хв</a>
+    </section>
+    <section class="g rate">
+      <span class="lbl">Рейтинг · рапід</span>
+      <div class="num">1177</div>
+      <span class="goal">ще 323 до 1500</span>
+      <ol class="route" aria-label="Етапи"><li class="me">тут</li><li>1500</li><li>1800</li><li>2100</li></ol>
+    </section>
+    <section class="g strk">
+      <span class="lbl">Серія</span>
+      <div class="num">5 днів</div>
+      <span class="lbl">сьогодні – шостий</span>
+      <ol class="days"><li><i></i>Чт</li><li class="y"><i></i>Пт</li><li class="y"><i></i>Сб</li><li class="y"><i></i>Нд</li><li class="y"><i></i>Пн</li><li class="y"><i></i>Вт</li><li class="td"><i></i>Ср</li></ol>
+    </section>
+    <section class="plan" aria-label="План на день">
+      <h2>План на день <span>4 блоки · 100 хв</span></h2>
+      <div class="blks">
+        <article class="g blk done"><span class="ico q"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.500l4.5 4.500L19 7.5"/></svg></span><div><span class="lbl">Розминка · зроблено</span><h3>10 задач на зівки</h3></div><span class="pill">15 хв</span></article>
+        <article class="g blk now"><span class="ico"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg></span><div><span class="lbl">Урок · зараз</span><h3>Перевірка перед ходом</h3><p>Три питання перед кожним ходом – щоб фігури не лишались під боєм.</p></div><span class="pill a">25 хв</span></article>
+        <article class="g blk"><span class="ico q"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 21V4"/><path d="M5.5 4.500h11l-2 4 2 4h-11"/></svg></span><div><span class="lbl">Дебют</span><h3>Італійська партія чорними</h3><p>Розвивай фігуру, а не втрачай темп.</p></div><span class="pill">20 хв</span>
+          <div class="x"><div class="board mini" role="img" aria-label="Італійська партія, хід чорних: кінь іде на f6"><div class="sq l"><svg class="pc pc-w " viewBox="0 0 100 100" aria-hidden="true"><use href="#p-r"/></svg></div><div class="sq d"></div><div class="sq l"></div><div class="sq d"><svg class="pc pc-w " viewBox="0 0 100 100" aria-hidden="true"><use href="#p-k"/></svg></div><div class="sq l"><svg class="pc pc-w " viewBox="0 0 100 100" aria-hidden="true"><use href="#p-q"/></svg></div><div class="sq d"><svg class="pc pc-w " viewBox="0 0 100 100" aria-hidden="true"><use href="#p-b"/></svg></div><div class="sq l"><svg class="pc pc-w " viewBox="0 0 100 100" aria-hidden="true"><use href="#p-n"/></svg></div><div class="sq d"><svg class="pc pc-w " viewBox="0 0 100 100" aria-hidden="true"><use href="#p-r"/></svg></div><div class="sq d"><svg class="pc pc-w " viewBox="0 0 100 100" aria-hidden="true"><use href="#p-p"/></svg></div><div class="sq l"><svg class="pc pc-w " viewBox="0 0 100 100" aria-hidden="true"><use href="#p-p"/></svg></div><div class="sq d"><svg class="pc pc-w " viewBox="0 0 100 100" aria-hidden="true"><use href="#p-p"/></svg></div><div class="sq l"></div><div class="sq d"><svg class="pc pc-w " viewBox="0 0 100 100" aria-hidden="true"><use href="#p-p"/></svg></div><div class="sq l"><svg class="pc pc-w " viewBox="0 0 100 100" aria-hidden="true"><use href="#p-p"/></svg></div><div class="sq d"><svg class="pc pc-w " viewBox="0 0 100 100" aria-hidden="true"><use href="#p-p"/></svg></div><div class="sq l"><svg class="pc pc-w " viewBox="0 0 100 100" aria-hidden="true"><use href="#p-p"/></svg></div><div class="sq l"></div><div class="sq d"></div><div class="sq l"><svg class="pc pc-w " viewBox="0 0 100 100" aria-hidden="true"><use href="#p-n"/></svg></div><div class="sq d"></div><div class="sq l"></div><div class="sq d"></div><div class="sq l"></div><div class="sq d"></div><div class="sq d"></div><div class="sq l"></div><div class="sq d"></div><div class="sq l"><svg class="pc pc-w " viewBox="0 0 100 100" aria-hidden="true"><use href="#p-p"/></svg></div><div class="sq d"></div><div class="sq l"><svg class="pc pc-w " viewBox="0 0 100 100" aria-hidden="true"><use href="#p-b"/></svg></div><div class="sq d"></div><div class="sq l"></div><div class="sq l"></div><div class="sq d"></div><div class="sq l"></div><div class="sq d"><svg class="pc pc-b " viewBox="0 0 100 100" aria-hidden="true"><use href="#p-p"/></svg></div><div class="sq l"></div><div class="sq d"></div><div class="sq l"></div><div class="sq d"></div><div class="sq d"></div><div class="sq l"></div><div class="sq d"></div><div class="sq l"></div><div class="sq d"></div><div class="sq l"><svg class="pc pc-b " viewBox="0 0 100 100" aria-hidden="true"><use href="#p-n"/></svg></div><div class="sq d"></div><div class="sq l"></div><div class="sq l"><svg class="pc pc-b " viewBox="0 0 100 100" aria-hidden="true"><use href="#p-p"/></svg></div><div class="sq d"><svg class="pc pc-b " viewBox="0 0 100 100" aria-hidden="true"><use href="#p-p"/></svg></div><div class="sq l"><svg class="pc pc-b " viewBox="0 0 100 100" aria-hidden="true"><use href="#p-p"/></svg></div><div class="sq d"></div><div class="sq l"><svg class="pc pc-b " viewBox="0 0 100 100" aria-hidden="true"><use href="#p-p"/></svg></div><div class="sq d"><svg class="pc pc-b " viewBox="0 0 100 100" aria-hidden="true"><use href="#p-p"/></svg></div><div class="sq l"><svg class="pc pc-b " viewBox="0 0 100 100" aria-hidden="true"><use href="#p-p"/></svg></div><div class="sq d"><svg class="pc pc-b " viewBox="0 0 100 100" aria-hidden="true"><use href="#p-p"/></svg></div><div class="sq d"><svg class="pc pc-b " viewBox="0 0 100 100" aria-hidden="true"><use href="#p-r"/></svg></div><div class="sq l"><svg class="pc pc-b " viewBox="0 0 100 100" aria-hidden="true"><use href="#p-n"/></svg></div><div class="sq d"><svg class="pc pc-b " viewBox="0 0 100 100" aria-hidden="true"><use href="#p-b"/></svg></div><div class="sq l"><svg class="pc pc-b " viewBox="0 0 100 100" aria-hidden="true"><use href="#p-k"/></svg></div><div class="sq d"><svg class="pc pc-b " viewBox="0 0 100 100" aria-hidden="true"><use href="#p-q"/></svg></div><div class="sq l"><svg class="pc pc-b " viewBox="0 0 100 100" aria-hidden="true"><use href="#p-b"/></svg></div><div class="sq d"></div><div class="sq l"><svg class="pc pc-b " viewBox="0 0 100 100" aria-hidden="true"><use href="#p-r"/></svg></div><svg class="arrows" viewBox="0 0 8 8" aria-hidden="true"><line x1="1.634" y1="7.232" x2="2.312" y2="5.876"/><polygon points="2.464,5.572 2.527,5.983 2.098,5.768"/></svg></div><span class="mv">3...<svg class="fg" viewBox="0 0 100 100" aria-hidden="true"><use href="#p-n"/></svg>f6<br><s>3...h6</s></span></div></article>
+        <article class="g blk"><span class="ico q"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.500V12l3 2"/></svg></span><div><span class="lbl">Партії</span><h3>2 партії рапід із розбором</h3><p>Мета на кожну: жодної фігури під боєм.</p></div><span class="pill">40 хв</span></article>
+      </div>
+    </section>
+    <section class="g focus">
+      <div class="donut" role="img" aria-label="44 відсотки"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="tr" cx="50" cy="50" r="43" stroke-width="12"/><circle class="pr" cx="50" cy="50" r="43" stroke-width="12" stroke-dasharray="118.9 270.2"/></svg><b>44%</b></div>
+      <div><span class="lbl">Тема етапу</span><h3>Перевірка перед ходом</h3><p>Стільки твоїх грубих помилок – фігура або пішак під боєм. Спершу прибираємо їх.</p></div>
+    </section>
+  </div>
+</div>
+<nav class="dock" aria-label="Розділи"><a href="#" class="on"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v8.500a1 1 0 0 1-1 1h-4.500V14h-5v6.500H5a1 1 0 0 1-1-1z"/></svg>Сьогодні</a><a href="#" class=""><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.500C6.5 4.5 9.5 4.5 12 6c2.5-1.5 5.5-1.5 8-.5v13c-2.5-1-5.5-1-8 .5-2.5-1.5-5.5-1.5-8-.5z"/><path d="M12 6v13"/></svg>Заняття</a><a href="#" class=""><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 4v16M4 12h16"/></svg>Дебюти</a><a href="#" class=""><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 20V10M10 20V4.500M15.5 20v-7M20.5 20V8"/></svg>Партії</a></nav></section><div class="screen-tag">Екран 2 · Задача</div>
+<section class="app"><nav class="rail" aria-label="Розділи"><span class="ico"><svg class="pc pc-w " viewBox="0 0 100 100" aria-hidden="true"><use href="#p-n"/></svg></span><a href="#" class=""><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v8.500a1 1 0 0 1-1 1h-4.500V14h-5v6.500H5a1 1 0 0 1-1-1z"/></svg>Сьогодні</a><a href="#" class="on"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.500C6.5 4.5 9.5 4.5 12 6c2.5-1.5 5.5-1.5 8-.5v13c-2.5-1-5.5-1-8 .5-2.5-1.5-5.5-1.5-8-.5z"/><path d="M12 6v13"/></svg>Заняття</a><a href="#" class=""><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 4v16M4 12h16"/></svg>Дебюти</a><a href="#" class=""><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 20V10M10 20V4.500M15.5 20v-7M20.5 20V8"/></svg>Партії</a></nav>
+<div class="main">
+  <div class="pzh"><a class="bk" href="#" aria-label="Назад до плану"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5.500l6.5 6.500L9 18.5"/></svg></a><div><span class="lbl">Розминка · задачі на зівки</span><h1>Задача 4 із 10</h1></div></div>
+  <div class="dots" role="img" aria-label="Розв'язано 3 задачі з 10"><i class="y"></i><i class="y"></i><i class="y"></i><i class="c"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></div>
+  <div class="pz">
+    <section class="g ask"><span class="ico"><svg class="pc pc-w " viewBox="0 0 100 100" aria-hidden="true"><use href="#p-k"/></svg></span><div><span class="lbl">Хід білих</span><h2>Знайди удар</h2></div>
+      <p>Чорні щойно зіграли 4...g6. Кінь на f3 наче зв'язаний – але чи справді він не може ходити?</p></section>
+    <div class="g stage"><div class="board" role="img" aria-label="Позиція після 1. e4 e5 2. Кf3 d6 3. Сc4 Сg4 4. Кc3 g6, хід білих"><div class="sq l"><span class="coord cr">8</span><svg class="pc pc-b " viewBox="0 0 100 100" aria-hidden="true"><use href="#p-r"/></svg></div><div class="sq d"><svg class="pc pc-b " viewBox="0 0 100 100" aria-hidden="true"><use href="#p-n"/></svg></div><div class="sq l"></div><div class="sq d"><svg class="pc pc-b " viewBox="0 0 100 100" aria-hidden="true"><use href="#p-q"/></svg></div><div class="sq l"><svg class="pc pc-b " viewBox="0 0 100 100" aria-hidden="true"><use href="#p-k"/></svg></div><div class="sq d"><svg class="pc pc-b " viewBox="0 0 100 100" aria-hidden="true"><use href="#p-b"/></svg></div><div class="sq l"><svg class="pc pc-b " viewBox="0 0 100 100" aria-hidden="true"><use href="#p-n"/></svg></div><div class="sq d"><svg class="pc pc-b " viewBox="0 0 100 100" aria-hidden="true"><use href="#p-r"/></svg></div><div class="sq d"><span class="coord cr">7</span><svg class="pc pc-b " viewBox="0 0 100 100" aria-hidden="true"><use href="#p-p"/></svg></div><div class="sq l"><svg class="pc pc-b " viewBox="0 0 100 100" aria-hidden="true"><use href="#p-p"/></svg></div><div class="sq d"><svg class="pc pc-b " viewBox="0 0 100 100" aria-hidden="true"><use href="#p-p"/></svg></div><div class="sq l"></div><div class="sq d"></div><div class="sq l"><svg class="pc pc-b " viewBox="0 0 100 100" aria-hidden="true"><use href="#p-p"/></svg></div><div class="sq d lm"></div><div class="sq l"><svg class="pc pc-b " viewBox="0 0 100 100" aria-hidden="true"><use href="#p-p"/></svg></div><div class="sq l"><span class="coord cr">6</span></div><div class="sq d"></div><div class="sq l"></div><div class="sq d"><svg class="pc pc-b " viewBox="0 0 100 100" aria-hidden="true"><use href="#p-p"/></svg></div><div class="sq l"></div><div class="sq d"></div><div class="sq l lm"><svg class="pc pc-b " viewBox="0 0 100 100" aria-hidden="true"><use href="#p-p"/></svg></div><div class="sq d"></div><div class="sq d"><span class="coord cr">5</span></div><div class="sq l"></div><div class="sq d"></div><div class="sq l"></div><div class="sq d"><svg class="pc pc-b " viewBox="0 0 100 100" aria-hidden="true"><use href="#p-p"/></svg></div><div class="sq l"></div><div class="sq d"></div><div class="sq l"></div><div class="sq l"><span class="coord cr">4</span></div><div class="sq d"></div><div class="sq l"><svg class="pc pc-w " viewBox="0 0 100 100" aria-hidden="true"><use href="#p-b"/></svg></div><div class="sq d"></div><div class="sq l"><svg class="pc pc-w " viewBox="0 0 100 100" aria-hidden="true"><use href="#p-p"/></svg></div><div class="sq d"></div><div class="sq l"><svg class="pc pc-b " viewBox="0 0 100 100" aria-hidden="true"><use href="#p-b"/></svg></div><div class="sq d"></div><div class="sq d"><span class="coord cr">3</span></div><div class="sq l"></div><div class="sq d"><svg class="pc pc-w " viewBox="0 0 100 100" aria-hidden="true"><use href="#p-n"/></svg></div><div class="sq l"></div><div class="sq d"></div><div class="sq l"><svg class="pc pc-w " viewBox="0 0 100 100" aria-hidden="true"><use href="#p-n"/></svg></div><div class="sq d"></div><div class="sq l"></div><div class="sq l"><span class="coord cr">2</span><svg class="pc pc-w " viewBox="0 0 100 100" aria-hidden="true"><use href="#p-p"/></svg></div><div class="sq d"><svg class="pc pc-w " viewBox="0 0 100 100" aria-hidden="true"><use href="#p-p"/></svg></div><div class="sq l"><svg class="pc pc-w " viewBox="0 0 100 100" aria-hidden="true"><use href="#p-p"/></svg></div><div class="sq d"><svg class="pc pc-w " viewBox="0 0 100 100" aria-hidden="true"><use href="#p-p"/></svg></div><div class="sq l"></div><div class="sq d"><svg class="pc pc-w " viewBox="0 0 100 100" aria-hidden="true"><use href="#p-p"/></svg></div><div class="sq l"><svg class="pc pc-w " viewBox="0 0 100 100" aria-hidden="true"><use href="#p-p"/></svg></div><div class="sq d"><svg class="pc pc-w " viewBox="0 0 100 100" aria-hidden="true"><use href="#p-p"/></svg></div><div class="sq d"><span class="coord cr">1</span><span class="coord cf">a</span><svg class="pc pc-w " viewBox="0 0 100 100" aria-hidden="true"><use href="#p-r"/></svg></div><div class="sq l"><span class="coord cf">b</span></div><div class="sq d"><span class="coord cf">c</span><svg class="pc pc-w " viewBox="0 0 100 100" aria-hidden="true"><use href="#p-b"/></svg></div><div class="sq l"><span class="coord cf">d</span><svg class="pc pc-w " viewBox="0 0 100 100" aria-hidden="true"><use href="#p-q"/></svg></div><div class="sq d"><span class="coord cf">e</span><svg class="pc pc-w " viewBox="0 0 100 100" aria-hidden="true"><use href="#p-k"/></svg></div><div class="sq l"><span class="coord cf">f</span></div><div class="sq d"><span class="coord cf">g</span></div><div class="sq l"><span class="coord cf">h</span><svg class="pc pc-w " viewBox="0 0 100 100" aria-hidden="true"><use href="#p-r"/></svg></div></div></div>
+    <div class="acts">
+      <button class="btn btn-2" type="button"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 15.500C7 14.3 6 12.5 6 10.500a6 6 0 0 1 12 0c0 2-1 3.8-2.5 5v2h-7z"/><path d="M9.5 20.500h5"/></svg>Підказка</button>
+      <button class="btn btn-2" type="button">Показати хід</button>
+      <p class="calm"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.500V12l3 2"/></svg>Час тут не рахуємо. Не поспішай.</p>
+    </div>
+    <section class="g chk"><h3>Перевір перед ходом</h3>
+      <ol><li><span class="ico">1</span>Що в суперника під боєм або без захисту?</li><li><span class="ico q">2</span>Які шахи і взяття в мене є?</li><li><span class="ico q">3</span>Що суперник зробить у відповідь?</li></ol></section>
+    <div class="g moves"><span class="lbl">Як дійшли до позиції</span>
+      <span class="m"><em>1.</em>e4 e5</span><span class="m"><em>2.</em><svg class="fg" viewBox="0 0 100 100" aria-hidden="true"><use href="#p-n"/></svg>f3 d6</span><span class="m"><em>3.</em><svg class="fg" viewBox="0 0 100 100" aria-hidden="true"><use href="#p-b"/></svg>c4 <svg class="fg" viewBox="0 0 100 100" aria-hidden="true"><use href="#p-b"/></svg>g4</span><span class="m"><em>4.</em><svg class="fg" viewBox="0 0 100 100" aria-hidden="true"><use href="#p-n"/></svg>c3 <span class="last">g6</span></span></div>
+  </div>
+</div>
+<nav class="dock" aria-label="Розділи"><a href="#" class=""><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v8.500a1 1 0 0 1-1 1h-4.500V14h-5v6.500H5a1 1 0 0 1-1-1z"/></svg>Сьогодні</a><a href="#" class="on"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.500C6.5 4.5 9.5 4.5 12 6c2.5-1.5 5.5-1.5 8-.5v13c-2.5-1-5.5-1-8 .5-2.5-1.5-5.5-1.5-8-.5z"/><path d="M12 6v13"/></svg>Заняття</a><a href="#" class=""><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 4v16M4 12h16"/></svg>Дебюти</a><a href="#" class=""><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 20V10M10 20V4.500M15.5 20v-7M20.5 20V8"/></svg>Партії</a></nav></section><div class="screen-tag">Екран 3 · Мої партії – слабкі місця</div>
+<section class="app"><nav class="rail" aria-label="Розділи"><span class="ico"><svg class="pc pc-w " viewBox="0 0 100 100" aria-hidden="true"><use href="#p-n"/></svg></span><a href="#" class=""><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v8.500a1 1 0 0 1-1 1h-4.500V14h-5v6.500H5a1 1 0 0 1-1-1z"/></svg>Сьогодні</a><a href="#" class=""><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.500C6.5 4.5 9.5 4.5 12 6c2.5-1.5 5.5-1.5 8-.5v13c-2.5-1-5.5-1-8 .5-2.5-1.5-5.5-1.5-8-.5z"/><path d="M12 6v13"/></svg>Заняття</a><a href="#" class=""><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 4v16M4 12h16"/></svg>Дебюти</a><a href="#" class="on"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 20V10M10 20V4.500M15.5 20v-7M20.5 20V8"/></svg>Партії</a></nav>
+<div class="main">
+  <header class="gh"><span class="lbl">Розбір 190 партій · рапід · Chess.com</span><h1>Слабкі місця</h1><p>Тактику ти бачиш – коли знаєш, що вона є. У партії хід не перевіряєш.</p></header>
+  <div class="dgb">
+    <section class="g w2 main1">
+      <div class="donut" role="img" aria-label="44 відсотки"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="tr" cx="50" cy="50" r="43" stroke-width="12"/><circle class="pr" cx="50" cy="50" r="43" stroke-width="12" stroke-dasharray="118.9 270.2"/></svg><b>44%</b></div>
+      <div><span class="lbl">Головна помилка · 80 із 180</span><h2>Фігура або пішак під боєм</h2><p>Майже половина грубих помилок. Саме їх ловить перевірка перед ходом.</p></div>
+    </section>
+    <section class="g st c3"><span class="lbl">На партію</span><div class="num">0,95</div><h3>грубої помилки в середньому</h3></section>
+    <section class="g st c3"><span class="lbl">Пропущено</span><div class="num">21</div><h3>мат за 190 партій</h3></section>
+    <section class="g w2 c5 st"><span class="lbl">Фаза партії</span><div class="num">58%</div><h3>помилок – у мітельшпілі</h3>
+      <div class="phase" aria-hidden="true"><i style="flex:21"></i><i class="y" style="flex:58"></i><i style="flex:21"></i></div>
+      <div class="phl"><span>дебют</span><span>мітельшпіль</span><span>ендшпіль</span></div></section>
+    <section class="g w2 c4 clk"><div class="dial" role="img" aria-label="Половина часу лишається"></div>
+      <div class="st"><span class="lbl">Годинник</span><h3 style="font-size:18px">Граєш зашвидко</h3><p>У половині партій лишається понад 5 хв із 10.</p></div></section>
+    <section class="g w2 c3 st"><span class="lbl">Що вже працює</span><div class="num">82 <small style="font-size:.5em;font-weight:500">із 94</small></div><h3>виграних позицій довів до перемоги</h3><p>У задачах – 1656 проти 1177 у партіях.</p></section>
+    <section class="g w2 c6 st"><span class="lbl">Гірша позиція після 10 ходів</span>
+      <div class="vs"><div><span class="pcw"><svg class="pc pc-b " viewBox="0 0 100 100" aria-hidden="true"><use href="#p-k"/></svg></span><span class="m"><i style="width:26.8%"></i></span><span>чорними – 26 із 97</span></div><div><span class="pcw"><svg class="pc pc-w " viewBox="0 0 100 100" aria-hidden="true"><use href="#p-k"/></svg></span><span class="m"><i style="width:3.2%"></i></span><span>білими – 3 із 93</span></div></div>
+      <p>Чорними потрібен репертуар – починаємо з італійської.</p>
+      <span class="lbl" style="display:block;margin-top:18px">Усі 190 партій</span>
+      <div class="resb" role="img" aria-label="101 перемога, 14 нічиїх, 75 поразок"><i class="w" style="flex:101"></i><i class="d" style="flex:14"></i><i class="l" style="flex:75"></i></div>
+      <div class="resl"><span><b>101</b>перемога</span><span><b>14</b>нічиїх</span><span><b>75</b>поразок</span></div></section>
+    <section class="g w2 c6 go"><span class="lbl">Що з цим робимо</span><h2>Етап 1: перевірка перед ходом</h2><p>Менше зівків на партію – і рейтинг піде вгору сам.</p><a class="btn" href="#">До плану на сьогодні <svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5.500l6.5 6.500L9 18.5"/></svg></a></section>
+  </div>
+</div>
+<nav class="dock" aria-label="Розділи"><a href="#" class=""><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v8.500a1 1 0 0 1-1 1h-4.500V14h-5v6.500H5a1 1 0 0 1-1-1z"/></svg>Сьогодні</a><a href="#" class=""><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.500C6.5 4.5 9.5 4.5 12 6c2.5-1.5 5.5-1.5 8-.5v13c-2.5-1-5.5-1-8 .5-2.5-1.5-5.5-1.5-8-.5z"/><path d="M12 6v13"/></svg>Заняття</a><a href="#" class=""><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 4v16M4 12h16"/></svg>Дебюти</a><a href="#" class="on"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 20V10M10 20V4.500M15.5 20v-7M20.5 20V8"/></svg>Партії</a></nav></section>
+</main>
+<script>
+(function(){
+  var r=document.documentElement,b=document.getElementById('themeBtn'),t=document.getElementById('themeTxt');
+  function paint(){t.textContent=r.getAttribute('data-theme')==='dark'?'Світла тема':'Темна тема';}
+  b.addEventListener('click',function(){r.setAttribute('data-theme',r.getAttribute('data-theme')==='dark'?'light':'dark');paint();});
+  paint();
+})();
+</script>
+</body>
+</html>
