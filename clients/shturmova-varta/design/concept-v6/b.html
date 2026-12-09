@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B – План об’єкта – Штурмова варта</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geologica:wght@300;400;500;600&display=swap">
+<style>
+:root{
+  --concrete:#E2E3DE; --sheet:#FAFAF7; --graphite:#23272C; --mid:#5C636A; --plan:#8E959B; --hair:#C9CCC6; --mark:#2350D8;
+  --f:"Geologica","Segoe UI",Roboto,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--concrete);color:var(--graphite);font-family:var(--f);font-size:17px;line-height:1.55;overflow-x:hidden}
+a{color:inherit}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--mark);outline-offset:3px}
+
+.top{display:flex;align-items:center;gap:28px;padding:22px max(16px,4vw)}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:600;font-size:17px;line-height:1.1;letter-spacing:-.01em}
+.nav{display:flex;gap:26px;margin-left:auto;font-size:15px}
+.nav a{text-decoration:none;color:var(--mid)}
+.nav a:hover{color:var(--graphite)}
+.phone{font-weight:500;text-decoration:none;white-space:nowrap;font-variant-numeric:tabular-nums}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 24px;font-weight:500;font-size:16px;text-decoration:none;border:1.5px solid var(--graphite);white-space:nowrap;cursor:pointer}
+.btn-main{background:var(--graphite);color:var(--sheet)}
+.btn-main:hover{background:#000}
+.btn-line{background:transparent}
+.btn-line:hover{background:rgba(35,39,44,.06)}
+.btn-s{min-height:42px;padding:0 18px;font-size:15px}
+
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,64px);padding:clamp(24px,5vh,56px) max(16px,4vw) 56px;align-items:center}
+h1{font-weight:300;font-size:clamp(48px,6.2vw,96px);line-height:1.02;letter-spacing:-.045em;text-wrap:balance}
+.lead{margin-top:28px;font-size:clamp(17px,1.35vw,20px);line-height:1.5;max-width:34ch;color:var(--mid)}
+.acts{display:flex;gap:12px;flex-wrap:wrap;margin-top:32px}
+
+.sheet{background:var(--sheet);border:1px solid var(--hair);min-width:0}
+.sheet-h{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:18px 22px;border-bottom:1px solid var(--hair)}
+.sheet-h h2{font-size:16px;font-weight:500;letter-spacing:-.01em}
+.sheet-h p{font-size:13px;color:var(--mid)}
+.plan{display:block;width:100%;height:auto}
+.plan text{font-family:var(--f);font-size:13px;fill:var(--mid)}
+.pin{cursor:pointer}
+.pin circle.ring{fill:var(--sheet);stroke:var(--mark);stroke-width:2}
+.pin circle.dot{fill:var(--mark);transition:r .2s}
+.pin text{fill:var(--mark);font-weight:500;font-size:14px}
+.pin.on circle.ring{fill:var(--mark)}
+.pin.on circle.dot{fill:var(--sheet)}
+.pin:focus{outline:none}
+.pin:focus-visible circle.ring{stroke-width:4}
+.zone{fill:none;stroke:var(--mark);stroke-width:1.5;stroke-dasharray:6 5;opacity:0;transition:opacity .25s}
+.zone.on{opacity:1}
+
+.detail{display:grid;grid-template-columns:200px minmax(0,1fr);border-top:1px solid var(--hair)}
+.tabs{list-style:none;border-right:1px solid var(--hair)}
+.tabs button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--hair);padding:11px 22px;font-size:15px;color:var(--mid);cursor:pointer}
+.tabs li:last-child button{border-bottom:0}
+.tabs button[aria-selected="true"]{color:var(--graphite);font-weight:500;box-shadow:inset 3px 0 0 var(--mark)}
+.panel{padding:18px 22px}
+.panel h3{font-size:22px;font-weight:400;letter-spacing:-.02em;line-height:1.2}
+.panel p{margin-top:8px;font-size:15px;color:var(--mid);max-width:52ch}
+.foot{padding:12px 22px;border-top:1px solid var(--hair);font-size:12.5px;color:var(--mid)}
+
+@media (max-width:1180px){.nav{display:none}.phone{margin-left:auto}}
+@media (max-width:960px){
+  .hero{grid-template-columns:1fr}
+  .top .btn-s{display:none}
+}
+@media (max-width:560px){
+  .detail{grid-template-columns:1fr}
+  .tabs{display:flex;overflow-x:auto;border-right:0;border-bottom:1px solid var(--hair)}
+  .tabs button{white-space:nowrap;border-bottom:0;border-right:1px solid var(--hair);padding:10px 16px}
+  .tabs button[aria-selected="true"]{box-shadow:inset 0 -3px 0 var(--mark)}
+  .sheet-h,.panel,.foot{padding-left:16px;padding-right:16px}
+  .sheet-h{flex-direction:column;gap:2px}
+  .acts .btn{flex:1 1 100%}
+  .phone{font-size:15px}
+  .plan text{font-size:22px}
+  .pin text{font-size:24px}
+  .pin circle.ring{r:18}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="#" aria-label="Штурмова варта – на головну">
+    <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect x="1" y="1" width="32" height="32" fill="none" stroke="#23272C" stroke-width="1.5"/><path d="M8 24V10M14 24V10M20 24V10M8 24h12" stroke="#23272C" stroke-width="2" fill="none"/><circle cx="26" cy="10" r="3" fill="#2350D8"/></svg>
+    <span>Штурмова<br>варта</span>
+  </a>
+  <nav class="nav" aria-label="Основна навігація">
+    <a href="#">Охорона об’єктів</a><a href="#">Особиста охорона</a><a href="#">Хто на постах</a><a href="#">Контакти</a>
+  </nav>
+  <a class="phone" href="tel:+380675495710">+380 67 549 5710</a>
+  <a class="btn btn-main btn-s" href="#">Підібрати охорону</a>
+</header>
+
+<main class="hero">
+  <section>
+    <h1>Охорона з&nbsp;бойовим досвідом</h1>
+    <p class="lead">Фізична й особиста охорона в&nbsp;Києві. На&nbsp;постах&nbsp;– ветерани війни та&nbsp;колишні військові.</p>
+    <div class="acts">
+      <a class="btn btn-main" href="#">Підібрати охорону</a>
+      <a class="btn btn-line" href="tel:+380675495710">Подзвонити</a>
+    </div>
+  </section>
+
+  <section class="sheet" aria-labelledby="sheet-title">
+    <div class="sheet-h">
+      <h2 id="sheet-title">Де стоять наші люди на об’єкті</h2>
+      <p>Натисніть пост на плані</p>
+    </div>
+    <svg class="plan" viewBox="0 0 720 380" role="img" aria-label="План бізнес-центру з постами охорони: КПП, вхід, периметр, паркінг">
+      <!-- територія -->
+      <rect x="40" y="30" width="640" height="320" fill="none" stroke="#8E959B" stroke-width="2"/>
+      <!-- дорога -->
+      <path d="M0 300h40M0 336h40" stroke="#C9CCC6" stroke-width="2"/>
+      <!-- шлагбаум -->
+      <rect x="44" y="304" width="22" height="30" fill="none" stroke="#8E959B" stroke-width="1.5"/>
+      <path d="M66 319h58" stroke="#23272C" stroke-width="3"/>
+      <!-- будівля -->
+      <rect x="330" y="70" width="300" height="170" fill="#EEEFEA" stroke="#23272C" stroke-width="2"/>
+      <path d="M330 155h120M450 70v170M540 70v90M540 160h90" stroke="#C9CCC6" stroke-width="1.5"/>
+      <path d="M395 240h40" stroke="#FAFAF7" stroke-width="4"/>
+      <path d="M395 240q20 22 40 0" fill="none" stroke="#8E959B" stroke-width="1"/>
+      <text x="470" y="200">Бізнес-центр</text>
+      <!-- паркінг -->
+      <g stroke="#C9CCC6" stroke-width="1.5">
+        <path d="M90 70h170M90 70v120M118 70v40M146 70v40M174 70v40M202 70v40M230 70v40M118 190v-40M146 190v-40M174 190v-40M202 190v-40M230 190v-40M90 190h170"/>
+      </g>
+      <text x="92" y="215">Паркінг</text>
+      <!-- доріжки -->
+      <path d="M124 319h292v-79" fill="none" stroke="#C9CCC6" stroke-width="10" stroke-linejoin="round" opacity=".55"/>
+      
+
+      <!-- зони -->
+      <rect class="zone" data-z="kpp" x="34" y="282" width="110" height="64"/>
+      <rect class="zone" data-z="vhid" x="370" y="226" width="90" height="56"/>
+      <rect class="zone" data-z="perym" x="50" y="40" width="620" height="300"/>
+      <rect class="zone" data-z="park" x="82" y="62" width="186" height="136"/>
+
+      <!-- пости -->
+      <g class="pin" data-p="kpp" tabindex="0" role="button" aria-label="Пост КПП"><circle class="ring" cx="96" cy="282" r="13"/><circle class="dot" cx="96" cy="282" r="5"/><text x="116" y="275">КПП</text></g>
+      <g class="pin" data-p="vhid" tabindex="0" role="button" aria-label="Пост на вході"><circle class="ring" cx="415" cy="262" r="13"/><circle class="dot" cx="415" cy="262" r="5"/><text x="436" y="267">Вхід</text></g>
+      <g class="pin" data-p="perym" tabindex="0" role="button" aria-label="Обхід периметра"><circle class="ring" cx="560" cy="350" r="13"/><circle class="dot" cx="560" cy="350" r="5"/><text x="580" y="372">Периметр</text></g>
+      <g class="pin" data-p="park" tabindex="0" role="button" aria-label="Пост на паркінгу"><circle class="ring" cx="175" cy="130" r="13"/><circle class="dot" cx="175" cy="130" r="5"/></g>
+    </svg>
+    <div class="detail">
+      <ul class="tabs" role="tablist" aria-label="Пости">
+        <li><button role="tab" data-p="kpp" aria-selected="true">КПП</button></li>
+        <li><button role="tab" data-p="vhid" aria-selected="false">Вхід</button></li>
+        <li><button role="tab" data-p="perym" aria-selected="false">Периметр</button></li>
+        <li><button role="tab" data-p="park" aria-selected="false">Паркінг</button></li>
+      </ul>
+      <div class="panel" role="tabpanel" aria-live="polite">
+        <h3 id="p-h">КПП і шлагбаум</h3>
+        <p id="p-t">Пропуск машин і людей за списком, перевірка документів, запис в’їзду й виїзду.</p>
+      </div>
+    </div>
+    <p class="foot">Приклад: бізнес-центр із паркінгом. План постів для вашого об’єкта – після огляду [уточнити порядок у клієнта].</p>
+  </section>
+</main>
+
+<script>
+(function(){
+  var data={
+    kpp:['КПП і шлагбаум','Пропуск машин і людей за списком, перевірка документів, запис в’їзду й виїзду.'],
+    vhid:['Вхід і рецепція','Зустріч відвідувачів, контроль доступу в будівлю, спокійне розв’язання конфліктів.'],
+    perym:['Обхід периметра','Обходи території за графіком, перевірка огорожі, воріт і освітлення.'],
+    park:['Паркінг','Нагляд за автомобілями й порядком на паркінгу, особливо вночі.']
+  };
+  var h=document.getElementById('p-h'),t=document.getElementById('p-t');
+  function pick(k){
+    h.textContent=data[k][0];t.textContent=data[k][1];
+    document.querySelectorAll('.pin').forEach(function(g){g.classList.toggle('on',g.dataset.p===k)});
+    document.querySelectorAll('.zone').forEach(function(z){z.classList.toggle('on',z.dataset.z===k)});
+    document.querySelectorAll('.tabs button').forEach(function(b){b.setAttribute('aria-selected',b.dataset.p===k)});
+  }
+  document.querySelectorAll('.pin,.tabs button').forEach(function(el){
+    el.addEventListener('click',function(){pick(el.dataset.p)});
+    el.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(el.dataset.p)}});
+  });
+  pick('kpp');
+})();
+</script>
+</body>
+</html>

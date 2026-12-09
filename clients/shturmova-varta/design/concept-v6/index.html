@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Штурмова варта – концепція v6</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root{--bg:#EFEFEC;--card:#FFFFFF;--ink:#1F2226;--muted:#5D646B;--line:#D7DAD6;--sel:#1F2226}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17191C;--card:#202327;--ink:#ECECE8;--muted:#A3A9AF;--line:#33373C;--sel:#ECECE8;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#17191C;--card:#202327;--ink:#ECECE8;--muted:#A3A9AF;--line:#33373C;--sel:#ECECE8;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.55}
+a{color:inherit}
+img{display:block;max-width:100%;height:auto}
+.wrap{max-width:1480px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px),3vw);padding-right:max(16px,env(safe-area-inset-right,0px),3vw)}
+header{padding-block:44px 28px}
+header h1{font-size:clamp(28px,3.6vw,44px);line-height:1.1;letter-spacing:-.02em;text-wrap:balance}
+header p{max-width:74ch;color:var(--muted);margin-top:12px}
+.dirs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.dir{background:var(--card);border:1px solid var(--line);display:flex;flex-direction:column;min-width:0}
+.shot{position:relative;display:block;background:#000;aspect-ratio:1440/900;overflow:hidden}
+.shot img{width:100%;height:100%;object-fit:cover;object-position:top}
+.shot .m{position:absolute;right:12px;bottom:12px;width:21%;border:3px solid #fff;box-shadow:0 8px 24px rgba(0,0,0,.35);aspect-ratio:360/800}
+.body{padding:22px;display:flex;flex-direction:column;gap:16px;flex:1}
+.body h2{font-size:23px;letter-spacing:-.01em;line-height:1.2}
+.body h2 span{color:var(--muted);font-weight:500}
+.idea{font-size:16.5px}
+dl{display:grid;grid-template-columns:92px minmax(0,1fr);gap:8px 12px;font-size:14px;border-top:1px solid var(--line);padding-top:14px}
+dt{color:var(--muted)}
+.sw{display:flex;flex-wrap:wrap;gap:6px 10px}
+.sw span{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted)}
+.sw i{width:16px;height:16px;border:1px solid rgba(127,127,127,.35);display:inline-block}
+.why{font-size:14px;color:var(--muted);border-top:1px solid var(--line);padding-top:14px}
+.why b{color:var(--ink)}
+.links{margin-top:auto;display:flex;gap:16px;flex-wrap:wrap;font-weight:600;font-size:15px}
+.links a{text-decoration:none;border-bottom:2px solid currentColor}
+.box{margin-top:40px;background:var(--card);border:1px solid var(--line);padding:28px}
+.box h2{font-size:24px;margin-bottom:16px}
+.box ul.plain{display:grid;gap:8px;padding-left:20px;max-width:90ch}
+.ask{display:grid;gap:22px;padding-left:20px}
+.ask>li b{display:block;margin-bottom:8px}
+.opts{list-style:none;display:flex;flex-wrap:wrap;gap:8px}
+.opts li{font-size:14px;border:1px solid var(--line);padding:5px 11px}
+.opts li:first-child{border-color:var(--sel);font-weight:600}
+.notes{margin-block:24px 72px;font-size:14px;color:var(--muted);max-width:100ch}
+@media (max-width:1100px){.dirs{grid-template-columns:1fr}}
+@media (max-width:640px){.box{padding:20px}dl{grid-template-columns:1fr}dt{margin-top:6px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Штурмова варта: три нові напрями першого екрана</h1>
+  <p>Друга спроба після дошки референсів. Взято те, що ви відмітили: Darknode, «Птахи Мадяра», «Хартія», Ajax і трохи коротких гасел Anduril; Hadrian не використано. Тексти – погоджені заголовок, підзаголовок і дві дії. Фото – наявні згенеровані, з позначкою «ілюстративне фото». Невідоме позначено [уточнити].</p>
+</header>
+
+<section class="dirs">
+  <article class="dir">
+    <a class="shot" href="a.html"><img src="shots/a-1440.png" alt="Напрям A на 1440 px" width="1440" height="900"><span class="m"><img src="shots/a-360.png" alt="Напрям A на телефоні" width="720" height="1600"></span></a>
+    <div class="body">
+      <h2>A <span>«Нічна зміна»</span></h2>
+      <p class="idea">Вузький великий заголовок і фото поста в теплому світлі вуличного ліхтаря. Під фото – «Доба на посту»: що охоронець робить протягом зміни. Рядок, що відповідає поточному київському часу, підсвічується сам.</p>
+      <dl>
+        <dt>Референси</dt><dd>Darknode (темна кіношна подача, живий час) + «Птахи Мадяра» (сильна вузька типографіка)</dd>
+        <dt>Палітра</dt><dd><div class="sw"><span><i style="background:#1D2227"></i>асфальт</span><span><i style="background:#14181C"></i>тінь</span><span><i style="background:#F2A23A"></i>ліхтар</span><span><i style="background:#A9B0B5"></i>бетон</span><span><i style="background:#F3F1EC"></i>світло</span></div></dd>
+        <dt>Шрифт</dt><dd>Fira Sans Extra Condensed + Fira Sans</dd>
+      </dl>
+      <p class="why"><b>Що змінилось від v5:</b> прибрано «пульт» – координати, моноширинний шрифт, помаранчеві кнопки. Помаранчевий тепер лише світло на фото і позначка «зараз» у графіку.</p>
+      <div class="links"><a href="a.html">Відкрити ескіз</a><a href="shots/a-360-full.png">Телефон повністю</a></div>
+    </div>
+  </article>
+
+  <article class="dir">
+    <a class="shot" href="b.html"><img src="shots/b-1440.png" alt="Напрям B на 1440 px" width="1440" height="900"><span class="m"><img src="shots/b-360.png" alt="Напрям B на телефоні" width="720" height="1600"></span></a>
+    <div class="body">
+      <h2>B <span>«План об’єкта»</span></h2>
+      <p class="idea">Охорона як продукт: поряд із заголовком – креслення бізнес-центру з постами (КПП, вхід, периметр, паркінг). Натискаєш пост – бачиш, що людина робить саме там.</p>
+      <dl>
+        <dt>Референси</dt><dd>Ajax Systems (пристрої на плані будинку, спокійний преміальний тон) + Anduril (стислі формулювання)</dd>
+        <dt>Палітра</dt><dd><div class="sw"><span><i style="background:#E2E3DE"></i>бетон</span><span><i style="background:#FAFAF7"></i>аркуш</span><span><i style="background:#23272C"></i>графіт</span><span><i style="background:#8E959B"></i>лінії плану</span><span><i style="background:#2350D8"></i>позначки постів</span></div></dd>
+        <dt>Шрифт</dt><dd>Geologica – одна родина, тонкий великий заголовок</dd>
+      </dl>
+      <p class="why"><b>Що змінилось від v5:</b> замість конфігуратора в картках – одне креслення. Найзрозуміліше для закупівельника бізнесу, від «Дії» відходить через креслярську мову.</p>
+      <div class="links"><a href="b.html">Відкрити ескіз</a><a href="shots/b-360-full.png">Телефон повністю</a></div>
+    </div>
+  </article>
+
+  <article class="dir">
+    <a class="shot" href="c.html"><img src="shots/c-1440.png" alt="Напрям C на 1440 px" width="1440" height="900"><span class="m"><img src="shots/c-360.png" alt="Напрям C на телефоні" width="720" height="1600"></span></a>
+    <div class="body">
+      <h2>C <span>«Обличчя зміни»</span></h2>
+      <p class="idea">Заголовок на всю ширину, а в його рядках – чорно-білі кадри людей на посту з ролями: охоронець об’єкта, особиста охорона, старший зміни. Слова і люди в одному рядку, як на обкладинці.</p>
+      <dl>
+        <dt>Референси</dt><dd>«Хартія» (люди і ролі) + «Птахи Мадяра» (чорно-біле фото, жирна типографіка)</dd>
+        <dt>Палітра</dt><dd><div class="sw"><span><i style="background:#FFFFFF"></i>білий</span><span><i style="background:#000000"></i>чорний</span><span><i style="background:#6A6A6A"></i>сірий</span><span><i style="background:#23406E"></i>синя сталь</span></div></dd>
+        <dt>Шрифт</dt><dd>Arsenal – шрифт українського дизайнера Андрія Шевченка</dd>
+      </dl>
+      <p class="why"><b>Що змінилось від v5:</b> білий замість кремового, гротеск замість антикви, жодного слова іншим кольором. Найсильніше працюватиме з реальними портретами команди.</p>
+      <div class="links"><a href="c.html">Відкрити ескіз</a><a href="shots/c-360-full.png">Телефон повністю</a></div>
+    </div>
+  </article>
+</section>
+
+<section class="box">
+  <h2>Що погодити</h2>
+  <ol class="ask">
+    <li><b>Який напрям беремо в повний макет?</b>
+      <ul class="opts"><li>A «Нічна зміна» (рекомендую: найбільше характеру і найдалі від конкурентів)</li><li>A + план постів із B нижче на сторінці</li><li>B «План об’єкта»</li><li>C «Обличчя зміни»</li></ul></li>
+    <li><b>Фото для першого екрана</b>
+      <ul class="opts"><li>Зйомка реальних постів і людей клієнта</li><li>Нова генерація вечірніх кадрів</li><li>Наявні фото з позначкою, як зараз</li></ul></li>
+    <li><b>Графік «Доба на посту» (A) – звідки беремо дані?</b>
+      <ul class="opts"><li>Питаємо в анкеті типовий графік поста</li><li>Лишаємо загальний приклад з позначкою</li><li>Прибираємо графік, лишаємо фото</li></ul></li>
+  </ol>
+</section>
+
+<section class="box">
+  <h2>Як перевіряли</h2>
+  <ul class="plain">
+    <li>Кожен ескіз – на 1440 і 360 px, без горизонтальної прокрутки, без помилок у консолі.</li>
+    <li>У першій версії A стояв шрифт Sofia Sans – у ньому болгарські форми кирилиці («т» як «m», «д» як «g»). Замінено на Fira Sans.</li>
+    <li>Не перевіряли: реальні телефони і Safari.</li>
+  </ul>
+</section>
+<p class="notes">Робоча папка: clients/shturmova-varta/design/concept-v6. План і самоперевірка – PLAN.md.</p>
+</div>
+</body>
+</html>

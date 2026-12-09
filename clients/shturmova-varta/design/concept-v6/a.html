@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A – Нічна зміна – Штурмова варта</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans+Extra+Condensed:wght@600;800&family=Fira+Sans:wght@400;500;600&display=swap">
+<style>
+:root{
+  --asphalt:#1D2227; --shadow:#14181C; --sodium:#F2A23A; --concrete:#A9B0B5; --light:#F3F1EC; --rule:rgba(243,241,236,.16);
+  --display:"Fira Sans Extra Condensed","Arial Narrow","Roboto Condensed",sans-serif;
+  --text:"Fira Sans","Segoe UI",Roboto,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--asphalt);color:var(--light);font-family:var(--text);font-size:17px;line-height:1.5;overflow-x:hidden}
+a{color:inherit}
+img{display:block;max-width:100%}
+:focus-visible{outline:2px solid var(--sodium);outline-offset:3px}
+
+.top{display:flex;align-items:center;gap:32px;padding:20px max(16px,4vw);border-bottom:1px solid var(--rule)}
+.logo{display:flex;align-items:center;gap:12px;text-decoration:none;font-family:var(--display);font-weight:800;font-size:26px;line-height:.9;letter-spacing:.005em}
+.logo svg{flex:none}
+.nav{display:flex;gap:28px;margin-left:auto;font-size:15px;font-weight:500}
+.nav a{text-decoration:none;color:var(--concrete)}
+.nav a:hover{color:var(--light)}
+.phone{font-weight:600;text-decoration:none;font-variant-numeric:tabular-nums;white-space:nowrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 26px;font:600 16px/1 var(--text);text-decoration:none;border:1.5px solid var(--light);cursor:pointer;white-space:nowrap}
+.btn-main{background:var(--light);color:var(--shadow)}
+.btn-main:hover{background:#fff}
+.btn-ghost{background:transparent;color:var(--light)}
+.btn-ghost:hover{background:rgba(243,241,236,.08)}
+.btn-s{min-height:42px;padding:0 18px;font-size:15px}
+
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);min-height:calc(100vh - 83px);min-height:calc(100svh - 83px)}
+.say{padding:clamp(40px,6vh,72px) max(16px,4vw) 48px;display:flex;flex-direction:column;justify-content:space-between;gap:40px;border-right:1px solid var(--rule)}
+h1{font-family:var(--display);font-weight:800;font-size:clamp(68px,7.8vw,132px);line-height:1.1;letter-spacing:-.005em;text-wrap:balance}
+h1 span{display:block}
+.lead{font-size:clamp(18px,1.45vw,21px);line-height:1.45;max-width:30ch;color:var(--light)}
+.lead b{font-weight:600}
+.acts{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+
+.post{display:grid;grid-template-rows:minmax(0,1fr) auto;min-width:0}
+.photo{position:relative;overflow:hidden;background:var(--shadow);min-height:300px}
+.photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:82% 40%;filter:grayscale(1) contrast(1.15) brightness(.62)}
+.photo::after{content:"";position:absolute;inset:0;background:var(--sodium);mix-blend-mode:multiply;opacity:.92}
+.photo::before{content:"";position:absolute;inset:0;z-index:1;background:radial-gradient(60% 70% at 78% 18%,rgba(255,196,110,.38),transparent 70%),linear-gradient(180deg,transparent 55%,rgba(20,24,28,.75));pointer-events:none}
+.tag{position:absolute;left:16px;bottom:14px;z-index:2;font-size:12px;color:rgba(243,241,236,.75)}
+
+.shift{padding:26px max(16px,4vw) 30px 32px;background:var(--shadow)}
+.shift-h{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:14px}
+.shift-h h2{font-family:var(--display);font-weight:600;font-size:30px;line-height:1;letter-spacing:.005em}
+.shift-h p{font-size:14px;color:var(--concrete)}
+.shift-h time{color:var(--light);font-weight:600;font-variant-numeric:tabular-nums}
+ol.log{list-style:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid var(--rule)}
+ol.log li{padding:14px 14px 4px 0;border-right:1px solid var(--rule);margin-right:14px;position:relative;transition:color .3s}
+ol.log li:last-child{border-right:0;margin-right:0}
+ol.log li::before{content:"";position:absolute;left:0;right:14px;top:-1px;height:3px;background:transparent}
+ol.log .t{display:block;font-family:var(--display);font-weight:600;font-size:28px;line-height:1;font-variant-numeric:tabular-nums;color:var(--concrete)}
+ol.log .d{display:block;margin-top:6px;font-size:14px;line-height:1.35;color:var(--concrete)}
+ol.log li.now::before{background:var(--sodium)}
+ol.log li.now .t{color:var(--sodium)}
+ol.log li.now .d{color:var(--light)}
+.note{margin-top:14px;font-size:12.5px;color:rgba(169,176,181,.8)}
+
+@media (max-width:1180px){.nav{display:none}}
+@media (max-width:900px){
+  .top{gap:12px}
+  .top .btn-s{display:none}
+  .phone{margin-left:auto;font-size:15px}
+  .hero{grid-template-columns:1fr;min-height:0}
+  .say{border-right:0;padding-top:36px;padding-bottom:36px;gap:28px}
+  .photo{min-height:56vw}
+  .shift{padding:24px max(16px,4vw)}
+  ol.log{grid-template-columns:1fr}
+  ol.log li{display:grid;grid-template-columns:64px 1fr;align-items:baseline;gap:12px;padding:12px 0;margin:0;border-right:0;border-bottom:1px solid var(--rule)}
+  ol.log li::before{right:auto;top:0;bottom:0;width:3px;height:auto;left:-12px}
+  ol.log .t{font-size:24px}
+  ol.log .d{margin:0;font-size:15px}
+}
+@media (max-width:420px){
+  .logo{font-size:22px}
+  .logo svg{width:34px;height:34px}
+  .acts .btn{flex:1 1 100%}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="#" aria-label="Штурмова варта – на головну">
+    <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" fill="none" stroke="#F3F1EC" stroke-width="2"/><path d="M9 28V12M15.5 28V12M22 28V12M9 28h13" stroke="#F3F1EC" stroke-width="2.4" fill="none"/><path d="M27 12v16" stroke="#F2A23A" stroke-width="3"/></svg>
+    <span>Штурмова<br>варта</span>
+  </a>
+  <nav class="nav" aria-label="Основна навігація">
+    <a href="#">Охорона об’єктів</a><a href="#">Особиста охорона</a><a href="#">Хто на постах</a><a href="#">Контакти</a>
+  </nav>
+  <a class="phone" href="tel:+380675495710">+380 67 549 5710</a>
+  <a class="btn btn-main btn-s" href="#">Підібрати охорону</a>
+</header>
+
+<main class="hero">
+  <section class="say">
+    <h1><span>Охорона</span><span>з бойовим</span><span>досвідом</span></h1>
+    <div>
+      <p class="lead">Фізична й особиста охорона в&nbsp;Києві. На&nbsp;постах&nbsp;– ветерани війни та&nbsp;колишні військові.</p>
+      <div class="acts">
+        <a class="btn btn-main" href="#">Підібрати охорону</a>
+        <a class="btn btn-ghost" href="tel:+380675495710">Подзвонити</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="post" aria-labelledby="shift-title">
+    <div class="photo">
+      <img src="img/05-kpp-1200.webp" alt="Охоронець на КПП біля шлагбаума" width="1200" height="671">
+      <span class="tag">ілюстративне фото</span>
+    </div>
+    <div class="shift">
+      <div class="shift-h">
+        <h2 id="shift-title">Доба на посту</h2>
+        <p>У Києві зараз <time id="clock">23:40</time></p>
+      </div>
+      <ol class="log" id="log">
+        <li data-from="8"><span class="t">08:00</span><span class="d">Прийом поста і&nbsp;журналу чергування</span></li>
+        <li data-from="9"><span class="t">09:00</span><span class="d">Пропуск людей і&nbsp;транспорту</span></li>
+        <li data-from="14"><span class="t">14:00</span><span class="d">Обхід території</span></li>
+        <li data-from="22"><span class="t">22:00</span><span class="d">Нічний режим, обхід периметра</span></li>
+        <li data-from="6"><span class="t">06:00</span><span class="d">Огляд об’єкта перед передачею зміни</span></li>
+      </ol>
+      <p class="note">Приклад графіка поста – реальний розклад і частоту обходів [уточнити в клієнта].</p>
+    </div>
+  </section>
+</main>
+
+<script>
+(function(){
+  var clock=document.getElementById('clock'),items=[].slice.call(document.querySelectorAll('#log li'));
+  function hourKyiv(d){return +new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Kyiv',hour:'2-digit',hour12:false}).format(d)%24}
+  function render(){
+    var d=new Date(),h=hourKyiv(d);
+    clock.textContent=d.toLocaleTimeString('uk-UA',{timeZone:'Europe/Kyiv',hour:'2-digit',minute:'2-digit'});
+    var cur=null,best=-1;
+    items.forEach(function(li){var f=+li.dataset.from;var age=(h-f+24)%24;if(cur===null||age<best){best=age;cur=li}});
+    items.forEach(function(li){li.classList.toggle('now',li===cur);if(li===cur)li.setAttribute('aria-current','time');else li.removeAttribute('aria-current')});
+  }
+  render();setInterval(render,30000);
+})();
+</script>
+</body>
+</html>
