@@ -110,16 +110,20 @@ ul.svc span{grid-column:1;font-size:16px;color:var(--ink-2);line-height:1.4;marg
 ul.svc i{grid-column:2;grid-row:1/3;align-self:center;font-style:normal;font-size:15px;font-weight:600;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
 ul.svc a:hover b{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px}
 .also{margin-top:var(--s3);font-size:16px;color:var(--ink-2)}
-.later{margin-top:var(--s7);padding-top:var(--s4);border-top:1px solid var(--rule-d);display:flex;gap:8px 24px;flex-wrap:wrap;align-items:baseline;color:var(--ink-2);font-size:16px}
-.later b{color:var(--asphalt);font-weight:600}
+.later{margin-top:var(--s7);padding-top:var(--s4);border-top:1px solid var(--rule-d)}
+.later h3{font-size:15px;font-weight:600;color:var(--ink-2);margin-bottom:var(--s3)}
+.later ul{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 24px}
+.later b{display:block;font-family:var(--display);font-weight:600;font-size:22px;line-height:1.15;color:var(--asphalt)}
+.later span{display:block;font-size:16px;color:var(--ink-2);margin-top:2px}
 
 /* ===== 3. Хто на постах (темна) ===== */
-.who{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:var(--s6) 24px}
-.who-l{display:flex;flex-direction:column;gap:var(--s5)}
-.who-l .intro{color:var(--light)}
-.lamp{margin-top:auto;width:100%;max-width:520px;height:auto}
-ul.rules{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:0 40px;align-content:start;padding-top:12px}
-ul.rules li{padding:28px 0 40px;border-top:1px solid var(--rule)}
+.who{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:var(--s6) 24px;align-items:stretch}
+.who .fig{min-height:640px}
+.who .fig img{position:absolute;inset:0;object-position:18% 50%}
+.who-r{display:flex;flex-direction:column;gap:var(--s5);justify-content:center}
+.who-r .intro{color:var(--light);max-width:52ch}
+ul.rules{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:0 40px;align-content:start}
+ul.rules li{padding:24px 0 32px;border-top:1px solid var(--rule)}
 ul.rules b{display:block;font-family:var(--display);font-weight:600;font-size:clamp(30px,2.6vw,40px);line-height:1.08;margin-bottom:12px}
 ul.rules p{color:var(--concrete);max-width:34ch}
 
@@ -127,8 +131,8 @@ ul.rules p{color:var(--concrete);max-width:34ch}
 .how-head{display:flex;justify-content:space-between;align-items:end;gap:24px;margin-bottom:var(--s6)}
 ol.steps{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;counter-reset:s}
 ol.steps li{counter-increment:s;border-top:3px solid var(--asphalt);padding-top:20px}
-ol.steps li::before{content:"0" counter(s);display:block;font-family:var(--display);font-weight:800;font-size:clamp(64px,6vw,96px);line-height:1;font-variant-numeric:tabular-nums;margin-bottom:20px}
-ol.steps b{display:block;font-family:var(--display);font-weight:600;font-size:28px;line-height:1.1;margin-bottom:8px}
+ol.steps li::before{content:"0" counter(s);display:block;font-family:var(--display);font-weight:800;font-size:clamp(40px,3.4vw,52px);line-height:1;font-variant-numeric:tabular-nums;margin-bottom:14px;color:var(--ink-2)}
+ol.steps b{display:block;font-family:var(--display);font-weight:600;font-size:32px;line-height:1.1;margin-bottom:8px}
 ol.steps p{color:var(--ink-2);max-width:30ch}
 ol.steps a{font-weight:600;white-space:nowrap}
 .how-foot{margin-top:var(--s6);display:flex;align-items:center;gap:24px;flex-wrap:wrap;font-size:18px}
@@ -169,9 +173,9 @@ details summary::after{content:"";flex:none;width:18px;height:18px;background:li
 details[open] summary::after{background:linear-gradient(var(--asphalt),var(--asphalt)) center/18px 2px no-repeat}
 details p{padding:0 48px 22px 0;max-width:60ch}
 .mark{background:rgba(29,34,39,.07);padding:0 4px}
-.seo{margin-top:var(--s8);padding-top:var(--s6);border-top:1px solid var(--rule-d)}
+.seo{max-width:68ch}
 .seo h2{font-family:var(--display);font-weight:800;font-size:clamp(34px,3.4vw,52px);line-height:1.08;max-width:22ch}
-.seo-cols{margin-top:var(--s5);columns:2;column-gap:48px}
+.seo-cols{margin-top:var(--s5)}
 .seo-cols p,.seo-cols h3{break-inside:avoid}
 .seo-cols p{margin-bottom:16px;color:#2E3439}
 .seo-cols h3{font-family:var(--display);font-weight:600;font-size:26px;line-height:1.15;margin:8px 0 10px}
@@ -180,8 +184,7 @@ details p{padding:0 48px 22px 0;max-width:60ch}
 /* ===== 7. Заявка (асфальт) ===== */
 .req{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:var(--s6) 24px;align-items:start}
 .req-l{display:flex;flex-direction:column;gap:var(--s4)}
-.req-l .fig{aspect-ratio:4/3;margin-top:var(--s3)}
-.req-call{border-top:1px solid var(--rule);padding-top:var(--s4)}
+.req-call{border-top:1px solid var(--rule);padding-top:var(--s4);margin-top:var(--s5)}
 .req-call p{color:var(--concrete)}
 .req-call a.big{display:inline-flex;align-items:center;min-height:48px;margin:6px 0;font-family:var(--display);font-weight:600;font-size:40px;line-height:1.1;text-decoration:none;font-variant-numeric:tabular-nums}
 .req-call a.big:hover{text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px}
@@ -216,8 +219,9 @@ ol.wsteps li[aria-current]{border-top-color:var(--light);color:var(--light)}
 .foot .dim{color:var(--concrete)}
 .legal{margin-top:var(--s7);padding-top:var(--s4);border-top:1px solid var(--rule);display:flex;flex-wrap:wrap;gap:8px 32px;font-size:14px;color:var(--concrete)}
 
-/* Нижня панель на мобільному */
+/* Нижня панель на мобільному: лише ≤600 px і лише коли кнопки першого екрана пішли з екрана */
 .mbar{display:none}
+.mbar .btn{min-height:48px;padding:0 12px}
 
 /* ===== Адаптив ===== */
 @media (max-width:1180px){
@@ -243,7 +247,7 @@ ol.wsteps li[aria-current]{border-top-color:var(--light);color:var(--light)}
   ol.log .d{margin:0;font-size:15px}
 
   .sec{padding-top:var(--s7);padding-bottom:var(--s7)}
-  .svc-head,.svc-row,.who,.req,.faq,.cab-in{grid-template-columns:1fr}
+  .svc-head,.svc-row,.req,.faq,.cab-in{grid-template-columns:1fr}
   .svc-head{margin-bottom:var(--s5);gap:16px}
   .svc-row{gap:var(--s4)}
   .svc-row.rev .fig{order:0}
@@ -252,19 +256,20 @@ ol.wsteps li[aria-current]{border-top-color:var(--light);color:var(--light)}
   .grp h3{font-size:34px}
   ul.svc b{font-size:23px}
   ul.svc span{font-size:16px}
-  .later{margin-top:var(--s5);flex-direction:column;gap:4px}
+  .later{margin-top:var(--s5)}
+  .later ul{grid-template-columns:1fr}
 
-  .who{gap:var(--s5)}
-  .lamp{max-width:420px}
-  ul.rules{grid-template-columns:1fr;padding-top:0}
+  .who{grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:var(--s5) 32px}
+  .who .fig{min-height:0}
+  ul.rules{grid-template-columns:1fr}
   ul.rules li{padding:20px 0 24px}
   ul.rules b{font-size:28px;margin-bottom:6px}
 
   .how-head{flex-direction:column;align-items:flex-start;margin-bottom:var(--s5)}
   ol.steps{grid-template-columns:1fr;gap:0}
-  ol.steps li{display:grid;grid-template-columns:72px 1fr;column-gap:16px;padding:18px 0 22px;border-top-width:1px;border-top-color:var(--rule-d)}
+  ol.steps li{display:grid;grid-template-columns:52px 1fr;column-gap:16px;padding:18px 0 22px;border-top-width:1px;border-top-color:var(--rule-d)}
   ol.steps li:first-child{border-top:3px solid var(--asphalt)}
-  ol.steps li::before{grid-row:1/3;font-size:56px;margin:0}
+  ol.steps li::before{grid-row:1/3;font-size:40px;margin:0}
   ol.steps b{font-size:26px}
   .how-foot{margin-top:var(--s4);font-size:17px}
 
@@ -272,8 +277,6 @@ ol.wsteps li[aria-current]{border-top-color:var(--light);color:var(--light)}
   .phone-m{width:min(300px,100%)}
   .scr{min-height:0}
 
-  .seo{margin-top:var(--s7);padding-top:var(--s5)}
-  .seo-cols{columns:1}
   details summary{font-size:23px;padding:16px 0}
   details p{padding-right:0}
 
@@ -282,7 +285,6 @@ ol.wsteps li[aria-current]{border-top-color:var(--light);color:var(--light)}
   .req-l .head{order:1}
   .wiz{order:2;padding:24px 16px;margin:0 calc(var(--gut) * -1);border-left:0;border-right:0}
   .req-call{order:3;border-top:0;padding-top:0}
-  .req-l .fig{display:none}
   ol.wsteps{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
   ol.wsteps li span{display:none}
   ol.wsteps li[aria-current] span{display:block}
@@ -291,14 +293,28 @@ ol.wsteps li[aria-current]{border-top-color:var(--light);color:var(--light)}
   .wiz-nav .btn{flex:1 1 100%}
   .req-call a.big{font-size:34px}
 
-  .foot{padding-top:var(--s6);padding-bottom:calc(var(--s5) + 72px)}
+  .foot{padding-top:var(--s6)}
   .foot-g{grid-template-columns:1fr 1fr}
   .foot-contacts{grid-column:1/-1;order:-1}
   .foot-brand{order:-2}
   .legal{flex-direction:column;margin-top:var(--s5)}
 
-  .mbar{display:grid;grid-template-columns:1fr 1fr;position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--shadow);border-top:1px solid var(--rule);padding:8px var(--gut) calc(8px + env(safe-area-inset-bottom));gap:8px}
-  .mbar .btn{min-height:48px;padding:0 12px}
+  
+}
+@media (min-width:601px) and (max-width:900px){
+  /* 768: перший екран у дві колонки, щоб не було порожньої половини */
+  .say{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:end;gap:32px}
+  h1{font-size:clamp(64px,10vw,92px)}
+  .lead{max-width:none}
+  .acts .btn{flex:1 1 auto}
+}
+@media (max-width:600px){
+  .who{grid-template-columns:1fr}
+  .who .fig{aspect-ratio:4/5;margin:0 calc(var(--gut) * -1)}
+  .mbar{grid-template-columns:1fr 1fr;position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--shadow);border-top:1px solid var(--rule);padding:8px var(--gut) calc(8px + env(safe-area-inset-bottom));gap:8px;transform:translateY(110%);transition:transform .25s}
+  .mbar{display:grid;visibility:hidden}
+  .mbar.on{transform:none;visibility:visible}
+  .foot{padding-bottom:calc(var(--s5) + 72px)}
 }
 @media (max-width:420px){
   .logo{font-size:22px}
@@ -370,7 +386,7 @@ ol.wsteps li[aria-current]{border-top-color:var(--light);color:var(--light)}
 
   <div class="svc-row" id="obiekty">
     <figure class="fig">
-      <img src="img/night-warehouse-1344.webp" srcset="img/night-warehouse-672.webp 672w, img/night-warehouse-1344.webp 1344w" sizes="(max-width:900px) 100vw, 56vw" alt="Охоронець з ліхтарем обходить огорожу складу вночі" width="1344" height="752">
+      <img src="img/night-office-1344.webp" srcset="img/night-office-672.webp 672w, img/night-office-1344.webp 1344w" sizes="(max-width:900px) 100vw, 56vw" alt="Охоронець біля скляного входу до бізнес-центру ввечері" width="1344" height="752" style="object-position:45% 40%">
       <span class="tag">ілюстративне фото</span>
     </figure>
     <div class="grp">
@@ -403,45 +419,34 @@ ol.wsteps li[aria-current]{border-top-color:var(--light);color:var(--light)}
     </div>
   </div>
 
-  <p class="later"><b>Незабаром</b><span>Пультова охорона – сигналізація з виведенням на пульт.</span><span>Група реагування – виїзд екіпажу на сигнал тривоги.</span><span>Системи безпеки – відеоспостереження, контроль доступу, сигналізація.</span></p>
+  <div class="later">
+    <h3>Незабаром</h3>
+    <ul>
+      <li><b>Пультова охорона</b><span>Сигналізація з виведенням на пульт</span></li>
+      <li><b>Група реагування</b><span>Виїзд екіпажу на сигнал тривоги</span></li>
+      <li><b>Системи безпеки</b><span>Відеоспостереження, контроль доступу, сигналізація</span></li>
+    </ul>
+  </div>
 </section>
 
 <!-- 3. ХТО НА ПОСТАХ – темна -->
 <section class="sec wrap" id="posty" aria-labelledby="who-t">
   <div class="who">
-    <div class="who-l">
+    <!-- Фото території без людини: ілюстративні фото «ветеранів» у цьому блоці заборонені копірайтом (site-copy-v2.md, розділ 3) -->
+    <figure class="fig">
+      <img src="img/night-warehouse-1344.webp" srcset="img/night-warehouse-672.webp 672w, img/night-warehouse-1344.webp 1344w" sizes="(max-width:600px) 100vw, 42vw" alt="Освітлена територія складу вночі: огорожа, рампи і ліхтарі" width="1344" height="752">
+      <span class="tag">ілюстративне фото</span>
+    </figure>
+    <div class="who-r">
       <h2 class="h2" id="who-t">Хто на постах</h2>
       <p class="intro">На постах «Штурмової варти» – ветерани та співробітники з бойовим досвідом. Що це означає для вас: на об’єкті – людина, яка працює за погодженим з вами графіком і відповідає за свою зміну.</p>
-      <!-- Власна ілюстрація: пост під ліхтарем, без людей і військових символів -->
-      <svg class="lamp" viewBox="0 0 520 300" role="img" aria-label="Ілюстрація: освітлена будка охорони і шлагбаум під вуличним ліхтарем уночі">
-        <!-- світло ліхтаря: два шари без градієнта -->
-        <polygon points="118,50 158,50 292,272 -16,272" fill="#F2A23A" opacity=".10"/>
-        <polygon points="128,50 148,50 236,272 36,272" fill="#F2A23A" opacity=".12"/>
-        <ellipse cx="138" cy="273" rx="150" ry="10" fill="#F2A23A" opacity=".28"/>
-        <!-- ліхтар -->
-        <path d="M58 272V28H138" fill="none" stroke="#A9B0B5" stroke-width="4"/>
-        <path d="M120 40h36l-6 10h-24z" fill="#A9B0B5"/>
-        <rect x="124" y="49" width="28" height="3" fill="#F2A23A"/>
-        <!-- будка з освітленим вікном: на посту хтось є -->
-        <rect x="204" y="152" width="110" height="120" fill="#14181C" stroke="#A9B0B5" stroke-width="3"/>
-        <rect x="194" y="140" width="130" height="12" fill="#A9B0B5"/>
-        <rect x="218" y="170" width="82" height="46" fill="#F6CB8E"/>
-        <line x1="259" y1="170" x2="259" y2="216" stroke="#14181C" stroke-width="3"/>
-        <rect x="282" y="230" width="20" height="42" fill="none" stroke="#A9B0B5" stroke-width="2"/>
-        <!-- шлагбаум -->
-        <rect x="334" y="214" width="20" height="58" fill="#A9B0B5"/>
-        <rect x="354" y="220" width="158" height="8" fill="#F3F1EC"/>
-        <!-- дорога -->
-        <line x1="0" y1="273" x2="520" y2="273" stroke="#A9B0B5" stroke-width="2"/>
-        <g fill="rgba(243,241,236,.2)"><rect x="10" y="288" width="56" height="3"/><rect x="116" y="288" width="56" height="3"/><rect x="222" y="288" width="56" height="3"/><rect x="328" y="288" width="56" height="3"/><rect x="434" y="288" width="56" height="3"/></g>
-      </svg>
+      <ul class="rules">
+        <li><b>За вашим графіком</b><p>Пост працює вдень, уночі або цілодобово – як домовилися до старту.</p></li>
+        <li><b>Вхід і територія</b><p>На зміні охоронець стежить за входом і в’їздом та обходить територію.</p></li>
+        <li><b>Людина поруч</b><p>Коли на об’єкті щось іде не так, людина вже поруч, а не за монітором в іншому місці.</p></li>
+        <li><b>Свій пост</b><p>Охоронець знає свій пост і порядок дій на ньому.</p></li>
+      </ul>
     </div>
-    <ul class="rules">
-      <li><b>За вашим графіком</b><p>Пост працює вдень, уночі або цілодобово – як домовилися до старту.</p></li>
-      <li><b>Вхід і територія</b><p>На зміні охоронець стежить за входом і в’їздом та обходить територію.</p></li>
-      <li><b>Людина поруч</b><p>Коли на об’єкті щось іде не так, людина вже поруч, а не за монітором в іншому місці.</p></li>
-      <li><b>Свій пост</b><p>Охоронець знає свій пост і порядок дій на ньому.</p></li>
-    </ul>
   </div>
 </section>
 
@@ -492,7 +497,7 @@ ol.wsteps li[aria-current]{border-top-color:var(--light);color:var(--light)}
 <section class="sec wrap light" id="pytannia" aria-labelledby="faq-t">
   <div class="faq">
     <div class="faq-l">
-      <h2 class="h2" id="faq-t">Питання та відповіді</h2>
+      <h2 class="h2" id="faq-t">Питання та&nbsp;відповіді</h2>
       <p>Не знайшли відповіді – менеджер розповість телефоном.</p>
       <a class="btn btn-dark" href="tel:+380675495710">Подзвонити</a>
     </div>
@@ -524,19 +529,6 @@ ol.wsteps li[aria-current]{border-top-color:var(--light);color:var(--light)}
     </div>
   </div>
 
-  <div class="seo">
-    <h2>Фізична охорона об’єктів і особиста охорона в Києві</h2>
-    <p class="seo-lead">«Штурмова варта» – охоронна компанія в Києві. Ставимо пости на об’єктах бізнесу і приватних клієнтів, супроводжуємо людей на зустрічі й поїздки. На постах – ветерани та співробітники з бойовим досвідом.</p>
-    <div class="seo-cols">
-      <h3>Що входить в охорону об’єктів і кому вона потрібна</h3>
-      <p>Фізична охорона – це людина на місці, а не лише камера чи сигналізація. Охоронець бачить, хто заходить і що в’їжджає, обходить територію і діє одразу, якщо щось іде не так.</p>
-      <p>Охорона офісу чи бізнес-центру – пост на вході, пропускний режим, обходи поверхів. На складі – контроль в’їзду, вантажів і території вдень і вночі. На будмайданчику пост стежить за технікою і матеріалами та веде облік в’їзду. На КПП – перепустки, облік відвідувачів і транспорту. Пости ставимо й у магазинах.</p>
-      <p>Приватним клієнтам – пост біля будинку, на ділянці під час будівництва, на приватному святі. Охорона заходів – конференції, концерти, корпоративи, весілля: контроль входу і порядок на місці.</p>
-      <p>Кому підходить: власникам і керівникам офісів, складів і магазинів, забудовникам, власникам приватних будинків, організаторам заходів.</p>
-      <h3>Особиста охорона і супровід</h3>
-      <p>Особиста охорона потрібна, коли берегти треба людину, а не будівлю: вас, родину, гостей чи партнерів. Охоронець супроводжує на зустрічі, переговори й поїздки – на день, на одну поїздку або постійно. Формат і кількість людей обговорюємо до початку роботи.</p>
-    </div>
-  </div>
 </section>
 
 <!-- 7. ЗАЯВКА – майстер, крок 1 з 4 -->
@@ -547,10 +539,6 @@ ol.wsteps li[aria-current]{border-top-color:var(--light);color:var(--light)}
         <h2 class="h2" id="req-t">Підібрати охорону</h2>
         <p class="intro" style="margin-top:24px">Чотири короткі питання – і заявка готова. Менеджер зв’яжеться з вами і назве ціну. Коли саме – [уточнити].</p>
       </div>
-      <figure class="fig">
-        <img src="img/night-office-1344.webp" srcset="img/night-office-672.webp 672w, img/night-office-1344.webp 1344w" sizes="40vw" alt="Охоронець біля скляного входу до бізнес-центру ввечері" width="1344" height="752" style="object-position:40% 50%">
-        <span class="tag">ілюстративне фото</span>
-      </figure>
       <div class="req-call">
         <p>Не хочете заповнювати? Подзвоніть – оформимо заявку телефоном.</p>
         <a class="big" href="tel:+380675495710">+380 67 549 5710</a>
@@ -577,6 +565,23 @@ ol.wsteps li[aria-current]{border-top-color:var(--light);color:var(--light)}
         <button type="submit" class="btn btn-main">Далі</button>
       </div>
     </form>
+  </div>
+</section>
+
+<!-- 8. ТЕКСТ ПРО ОХОРОНУ (SEO) – світла, одна колонка -->
+<section class="sec wrap light" id="pro-okhoronu" aria-label="Про охорону">
+  <div class="seo">
+    <h2>Фізична охорона об’єктів і особиста охорона в Києві</h2>
+    <p class="seo-lead">«Штурмова варта» – охоронна компанія в Києві. Ставимо пости на об’єктах бізнесу і приватних клієнтів, супроводжуємо людей на зустрічі й поїздки. На постах – ветерани та співробітники з бойовим досвідом.</p>
+    <div class="seo-cols">
+      <h3>Що входить в охорону об’єктів і кому вона потрібна</h3>
+      <p>Фізична охорона – це людина на місці, а не лише камера чи сигналізація. Охоронець бачить, хто заходить і що в’їжджає, обходить територію і діє одразу, якщо щось іде не так.</p>
+      <p>Охорона офісу чи бізнес-центру – пост на вході, пропускний режим, обходи поверхів. На складі – контроль в’їзду, вантажів і території вдень і вночі. На будмайданчику пост стежить за технікою і матеріалами та веде облік в’їзду. На КПП – перепустки, облік відвідувачів і транспорту. Пости ставимо й у магазинах.</p>
+      <p>Приватним клієнтам – пост біля будинку, на ділянці під час будівництва, на приватному святі. Охорона заходів – конференції, концерти, корпоративи, весілля: контроль входу і порядок на місці.</p>
+      <p>Кому підходить: власникам і керівникам офісів, складів і магазинів, забудовникам, власникам приватних будинків, організаторам заходів.</p>
+      <h3>Особиста охорона і супровід</h3>
+      <p>Особиста охорона потрібна, коли берегти треба людину, а не будівлю: вас, родину, гостей чи партнерів. Охоронець супроводжує на зустрічі, переговори й поїздки – на день, на одну поїздку або постійно. Формат і кількість людей обговорюємо до початку роботи.</p>
+    </div>
   </div>
 </section>
 </main>
@@ -628,6 +633,11 @@ ol.wsteps li[aria-current]{border-top-color:var(--light);color:var(--light)}
     items.forEach(function(li){li.classList.toggle('now',li===cur);if(li===cur)li.setAttribute('aria-current','time');else li.removeAttribute('aria-current')});
   }
   render();setInterval(render,30000);
+  /* Нижня панель: з’являється, коли кнопки першого екрана пішли з екрана */
+  var bar=document.querySelector('.mbar'),say=document.querySelector('.say .acts');
+  if(bar&&say&&'IntersectionObserver' in window){
+    new IntersectionObserver(function(e){bar.classList.toggle('on',!e[0].isIntersecting)}).observe(say);
+  }
   /* Макет: вибір послуги в списку позначає відповідний варіант у майстрі заявки */
   document.querySelectorAll('[data-wizard]').forEach(function(a){
     a.addEventListener('click',function(){
