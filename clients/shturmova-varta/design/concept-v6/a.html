@@ -45,9 +45,9 @@ h1 span{display:block}
 
 .post{display:grid;grid-template-rows:minmax(0,1fr) auto;min-width:0}
 .photo{position:relative;overflow:hidden;background:var(--shadow);min-height:300px}
-.photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:62% 45%;filter:grayscale(1) contrast(1.15) brightness(.62)}
-.photo::after{content:"";position:absolute;inset:0;background:var(--sodium);mix-blend-mode:multiply;opacity:.92}
-.photo::before{content:"";position:absolute;inset:0;z-index:1;background:radial-gradient(60% 70% at 78% 18%,rgba(255,196,110,.38),transparent 70%),linear-gradient(180deg,transparent 55%,rgba(20,24,28,.75));pointer-events:none}
+.photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:70% 50%;filter:saturate(.9) contrast(1.05) brightness(.9)}
+.photo::after{content:"";position:absolute;inset:0;background:var(--sodium);mix-blend-mode:multiply;opacity:0}
+.photo::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,transparent 55%,rgba(20,24,28,.75));pointer-events:none}
 .tag{position:absolute;left:16px;bottom:14px;z-index:2;font-size:13px;color:rgba(243,241,236,.75)}
 
 .shift{padding:26px max(16px,4vw) 30px 32px;background:var(--shadow)}
@@ -117,7 +117,7 @@ ol.log li.now .d{color:var(--light)}
 
   <section class="post" aria-labelledby="shift-title">
     <div class="photo">
-      <img src="img/02-warehouse-1200.webp" alt="Охоронець відчиняє ворота складу" width="1200" height="671">
+      <img src="img/night-kpp-1344.webp" srcset="img/night-kpp-672.webp 672w, img/night-kpp-1344.webp 1344w" sizes="(max-width:900px) 100vw, 58vw" alt="Охоронець на КПП біля шлагбаума ввечері, на фоні Лавра" width="1344" height="752">
       <span class="tag">ілюстративне фото</span>
     </div>
     <div class="shift">
