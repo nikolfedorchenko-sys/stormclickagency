@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geologica:wght@300;400;500;600&display=swap">
 <style>
 :root{
-  --concrete:#E2E3DE; --sheet:#FAFAF7; --graphite:#23272C; --mid:#5C636A; --plan:#8E959B; --hair:#C9CCC6; --mark:#2350D8;
+  --concrete:#E2E3DE; --sheet:#FAFAF7; --graphite:#23272C; --mid:#5C636A; --plan:#7E858B; --hair:#C9CCC6; --mark:#2350D8;
   --f:"Geologica","Segoe UI",Roboto,sans-serif;
   color-scheme:light;
 }
@@ -34,7 +34,7 @@ button{font:inherit;color:inherit}
 .btn-s{min-height:42px;padding:0 18px;font-size:15px}
 
 .hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,64px);padding:clamp(24px,5vh,56px) max(16px,4vw) 56px;align-items:center}
-h1{font-weight:300;font-size:clamp(48px,6.2vw,96px);line-height:1.02;letter-spacing:-.045em;text-wrap:balance}
+h1{font-weight:400;font-size:clamp(48px,6.2vw,96px);line-height:1.02;letter-spacing:-.045em;text-wrap:balance}
 .lead{margin-top:28px;font-size:clamp(17px,1.35vw,20px);line-height:1.5;max-width:34ch;color:var(--mid)}
 .acts{display:flex;gap:12px;flex-wrap:wrap;margin-top:32px}
 
@@ -57,7 +57,7 @@ h1{font-weight:300;font-size:clamp(48px,6.2vw,96px);line-height:1.02;letter-spac
 
 .detail{display:grid;grid-template-columns:200px minmax(0,1fr);border-top:1px solid var(--hair)}
 .tabs{list-style:none;border-right:1px solid var(--hair)}
-.tabs button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--hair);padding:11px 22px;font-size:15px;color:var(--mid);cursor:pointer}
+.tabs button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--hair);padding:11px 22px;min-height:44px;font-size:15px;color:var(--mid);cursor:pointer}
 .tabs li:last-child button{border-bottom:0}
 .tabs button[aria-selected="true"]{color:var(--graphite);font-weight:500;box-shadow:inset 3px 0 0 var(--mark)}
 .panel{padding:18px 22px}
@@ -79,8 +79,7 @@ h1{font-weight:300;font-size:clamp(48px,6.2vw,96px);line-height:1.02;letter-spac
   .sheet-h{flex-direction:column;gap:2px}
   .acts .btn{flex:1 1 100%}
   .phone{font-size:15px}
-  .plan text{font-size:22px}
-  .pin text{font-size:24px}
+  .plan text{display:none}
   .pin circle.ring{r:18}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -89,7 +88,7 @@ h1{font-weight:300;font-size:clamp(48px,6.2vw,96px);line-height:1.02;letter-spac
 <body>
 <header class="top">
   <a class="logo" href="#" aria-label="Штурмова варта – на головну">
-    <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect x="1" y="1" width="32" height="32" fill="none" stroke="#23272C" stroke-width="1.5"/><path d="M8 24V10M14 24V10M20 24V10M8 24h12" stroke="#23272C" stroke-width="2" fill="none"/><circle cx="26" cy="10" r="3" fill="#2350D8"/></svg>
+    <svg width="34" height="34" viewBox="0 0 100 100" aria-hidden="true"><path fill="#23272C" d="M0 0H24V76H38V38H62V76H76V0H86L100 14V100H0Z"/><rect fill="#2350D8" x="38" y="14" width="24" height="24"/></svg>
     <span>Штурмова<br>варта</span>
   </a>
   <nav class="nav" aria-label="Основна навігація">
@@ -116,23 +115,23 @@ h1{font-weight:300;font-size:clamp(48px,6.2vw,96px);line-height:1.02;letter-spac
     </div>
     <svg class="plan" viewBox="0 0 720 380" role="img" aria-label="План бізнес-центру з постами охорони: КПП, вхід, периметр, паркінг">
       <!-- територія -->
-      <rect x="40" y="30" width="640" height="320" fill="none" stroke="#8E959B" stroke-width="2"/>
+      <rect x="40" y="30" width="640" height="320" fill="none" stroke="#7E858B" stroke-width="2"/>
       <!-- дорога -->
       <path d="M0 300h40M0 336h40" stroke="#C9CCC6" stroke-width="2"/>
       <!-- шлагбаум -->
-      <rect x="44" y="304" width="22" height="30" fill="none" stroke="#8E959B" stroke-width="1.5"/>
+      <rect x="44" y="304" width="22" height="30" fill="none" stroke="#7E858B" stroke-width="1.5"/>
       <path d="M66 319h58" stroke="#23272C" stroke-width="3"/>
       <!-- будівля -->
       <rect x="330" y="70" width="300" height="170" fill="#EEEFEA" stroke="#23272C" stroke-width="2"/>
       <path d="M330 155h120M450 70v170M540 70v90M540 160h90" stroke="#C9CCC6" stroke-width="1.5"/>
       <path d="M395 240h40" stroke="#FAFAF7" stroke-width="4"/>
-      <path d="M395 240q20 22 40 0" fill="none" stroke="#8E959B" stroke-width="1"/>
+      <path d="M395 240q20 22 40 0" fill="none" stroke="#7E858B" stroke-width="1"/>
       <text x="470" y="200">Бізнес-центр</text>
       <!-- паркінг -->
       <g stroke="#C9CCC6" stroke-width="1.5">
         <path d="M90 70h170M90 70v120M118 70v40M146 70v40M174 70v40M202 70v40M230 70v40M118 190v-40M146 190v-40M174 190v-40M202 190v-40M230 190v-40M90 190h170"/>
       </g>
-      <text x="92" y="215">Паркінг</text>
+      
       <!-- доріжки -->
       <path d="M124 319h292v-79" fill="none" stroke="#C9CCC6" stroke-width="10" stroke-linejoin="round" opacity=".55"/>
       
@@ -147,7 +146,7 @@ h1{font-weight:300;font-size:clamp(48px,6.2vw,96px);line-height:1.02;letter-spac
       <g class="pin" data-p="kpp" tabindex="0" role="button" aria-label="Пост КПП"><circle class="ring" cx="96" cy="282" r="13"/><circle class="dot" cx="96" cy="282" r="5"/><text x="116" y="275">КПП</text></g>
       <g class="pin" data-p="vhid" tabindex="0" role="button" aria-label="Пост на вході"><circle class="ring" cx="415" cy="262" r="13"/><circle class="dot" cx="415" cy="262" r="5"/><text x="436" y="267">Вхід</text></g>
       <g class="pin" data-p="perym" tabindex="0" role="button" aria-label="Обхід периметра"><circle class="ring" cx="560" cy="350" r="13"/><circle class="dot" cx="560" cy="350" r="5"/><text x="580" y="372">Периметр</text></g>
-      <g class="pin" data-p="park" tabindex="0" role="button" aria-label="Пост на паркінгу"><circle class="ring" cx="175" cy="130" r="13"/><circle class="dot" cx="175" cy="130" r="5"/></g>
+      <g class="pin" data-p="park" tabindex="0" role="button" aria-label="Пост на паркінгу"><circle class="ring" cx="175" cy="130" r="13"/><circle class="dot" cx="175" cy="130" r="5"/><text x="196" y="135">Паркінг</text></g>
     </svg>
     <div class="detail">
       <ul class="tabs" role="tablist" aria-label="Пости">
