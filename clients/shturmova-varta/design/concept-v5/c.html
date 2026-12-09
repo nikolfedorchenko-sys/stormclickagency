@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Напрям C – Люди і ролі · Штурмова варта</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Literata:ital,opsz,wght@0,7..72,500;0,7..72,600;1,7..72,500;1,7..72,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#EDEAE3;     /* фон – газетний папір, рівний, без градієнтів */
+  --ink:#121212;       /* текст, лінії, основна кнопка; 15,6:1 */
+  --muted:#5A564F;     /* підписи, другорядний текст; 6:1 */
+  --rule:#121212;      /* редакційні лінії – тим самим чорнилом */
+  --hair:#CFCAC0;      /* тонкі допоміжні лінії */
+  --accent:#2A3FD0;    /* єдиний акцент – ультрамарин: курсив у заголовку, номери ролей; 6,4:1 */
+  --f-serif:"Literata", Georgia, serif;
+  --f-sans:"Inter Tight", system-ui, sans-serif;
+  --gutter:clamp(16px, 3vw, 40px);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-sans);font-size:17px;line-height:1.55;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+img{max-width:100%;height:auto}
+.wrap{max-width:1440px;margin:0 auto;padding:0 var(--gutter)}
+.label{font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+
+/* шапка-«шпальта» */
+.mast{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:76px;border-bottom:2px solid var(--rule)}
+.logo{display:flex;align-items:center;gap:12px}
+.logo-mark{width:40px;height:40px;background:var(--ink);color:var(--paper);display:grid;place-items:center;font-family:var(--f-serif);font-weight:600;font-size:17px}
+.logo-word{font-family:var(--f-serif);font-weight:600;font-size:19px;letter-spacing:-.01em}
+.mast-mid{color:var(--muted);display:flex;gap:24px}
+.mast-mid a:hover{color:var(--ink)}
+.mast-r{justify-self:end;display:flex;align-items:center;gap:24px}
+.phone{font-weight:600;font-size:16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:12px;height:56px;padding:0 28px;font-family:var(--f-sans);font-weight:600;font-size:16px;transition:background .2s,color .2s}
+.btn-ink{background:var(--ink);color:var(--paper)}
+.btn-ink:hover{background:var(--accent)}
+.btn-s{height:44px;padding:0 20px;font-size:15px}
+.link{font-weight:600;border-bottom:2px solid var(--ink);padding-bottom:2px}
+.link:hover{color:var(--accent);border-color:var(--accent)}
+.icon-btn{display:none;width:44px;height:44px;border:1.5px solid var(--ink);place-items:center}
+
+/* перший екран */
+.hero{padding-top:36px;padding-bottom:48px;min-height:calc(100svh - 76px);display:flex;flex-direction:column}
+.dateline{display:flex;justify-content:space-between;color:var(--muted);padding-bottom:20px}
+h1{font-family:var(--f-serif);font-weight:600;font-size:clamp(46px,8.6vw,132px);line-height:.95;letter-spacing:-.035em;padding-bottom:.18em}
+h1 em{font-style:italic;font-weight:500;color:var(--accent)}
+.hero-row{margin-top:auto;padding-top:36px;display:grid;grid-template-columns:repeat(12,1fr);gap:24px;border-top:1px solid var(--rule);align-items:start}
+.intro{grid-column:1/5;padding-top:20px;display:flex;flex-direction:column;gap:28px}
+.intro p{font-size:20px;line-height:1.45}
+.intro p span{color:var(--muted)}
+.cta{display:flex;align-items:center;gap:28px;flex-wrap:wrap}
+.roles{grid-column:5/13;display:grid;grid-template-columns:repeat(3,1fr);gap:24px;padding-top:20px}
+.role figure{position:relative}
+.role img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;filter:grayscale(1) contrast(1.08);transition:filter .3s}
+.role:hover img{filter:grayscale(0)}
+.role .tag{position:absolute;left:8px;bottom:8px;background:var(--paper);font-size:11px;padding:2px 6px;color:var(--muted)}
+.role figcaption{display:flex;gap:12px;align-items:baseline;margin-top:14px;padding-top:12px;border-top:1px solid var(--hair)}
+.role .no{font-family:var(--f-serif);font-style:italic;font-weight:500;color:var(--accent);font-size:20px}
+.role b{font-family:var(--f-serif);font-weight:600;font-size:22px;letter-spacing:-.01em;line-height:1.15}
+
+/* наступний блок – роль крупно */
+.role-open{border-top:2px solid var(--rule);padding-top:40px;padding-bottom:120px}
+.tabs{display:flex;gap:32px;margin-bottom:56px;flex-wrap:wrap}
+.tabs button{font-family:var(--f-serif);font-size:20px;color:var(--muted);padding-bottom:6px;border-bottom:2px solid transparent}
+.tabs button[aria-selected="true"]{color:var(--ink);border-color:var(--ink)}
+.ro-grid{display:grid;grid-template-columns:repeat(12,1fr);gap:24px}
+.ro-photo{grid-column:1/6;position:relative}
+.ro-photo img{width:100%;aspect-ratio:4/5;object-fit:cover;filter:grayscale(1) contrast(1.08);display:block}
+.ro-photo .tag{position:absolute;left:8px;bottom:8px;background:var(--paper);font-size:11px;padding:2px 6px;color:var(--muted)}
+.ro-text{grid-column:7/13}
+.ro-text .label{color:var(--muted)}
+.ro-text h2{font-family:var(--f-serif);font-weight:600;font-size:clamp(36px,4.6vw,68px);line-height:1;letter-spacing:-.03em;margin:16px 0 48px}
+.ro-text h2 em{font-style:italic;font-weight:500;color:var(--accent)}
+.q{display:grid;grid-template-columns:72px 1fr;gap:16px;padding:24px 0;border-top:1px solid var(--rule)}
+.q:last-of-type{border-bottom:1px solid var(--rule)}
+.q .n{font-family:var(--f-serif);font-style:italic;font-size:40px;line-height:1;color:var(--accent)}
+.q h3{font-family:var(--f-serif);font-weight:600;font-size:26px;line-height:1.15;letter-spacing:-.01em}
+.q p{color:var(--muted);margin-top:6px;font-size:16px}
+.draft{display:inline-block;margin-top:24px;font-size:13px;color:var(--muted);border:1px dashed var(--muted);padding:4px 10px}
+
+@media (max-width:1080px){
+  .mast-mid{display:none}
+  .mast{grid-template-columns:1fr auto}
+  .intro{grid-column:1/-1}
+  .roles{grid-column:1/-1}
+  .ro-photo{grid-column:1/-1}
+  .ro-text{grid-column:1/-1}
+}
+@media (max-width:640px){
+  .mast{height:64px}
+  .logo-word{font-size:17px}
+  .phone,.mast .btn{display:none}
+  .icon-btn{display:grid}
+  .mast-r{gap:8px}
+  .hero{padding-top:20px;min-height:0;padding-bottom:40px}
+  .dateline{padding-bottom:16px;font-size:11px}
+  .dateline span:last-child{display:none}
+  h1{font-size:54px;line-height:.98}
+  .hero-row{margin-top:24px;padding-top:0;gap:0}
+  .intro{gap:20px}
+  .intro p{font-size:17px}
+  .cta{gap:20px}
+  .cta .btn{width:100%}
+  .roles{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-left:16px;margin:0 -16px;padding:28px 16px 4px;scrollbar-width:none}
+  .roles::-webkit-scrollbar{display:none}
+  .role{flex:0 0 68%;scroll-snap-align:start}
+  .role b{font-size:19px}
+  .role-open{padding-top:28px;padding-bottom:72px}
+  .tabs{gap:16px;margin-bottom:28px}
+  .tabs button{font-size:16px}
+  .ro-photo img{aspect-ratio:4/3}
+  .ro-text h2{margin:12px 0 28px}
+  .q{grid-template-columns:48px 1fr;padding:18px 0}
+  .q .n{font-size:30px}
+  .q h3{font-size:21px}
+}
+</style>
+</head>
+<body>
+<header class="wrap mast">
+  <a class="logo" href="#"><span class="logo-mark">ШВ</span><span class="logo-word">Штурмова варта</span></a>
+  <nav class="mast-mid label" aria-label="Основна навігація"><a href="#">Хто на постах</a><a href="#">Послуги</a><a href="#">Як починаємо</a><a href="#">Контакти</a></nav>
+  <div class="mast-r">
+    <a class="phone" href="tel:+380675495710">+380 67 549 5710</a>
+    <a class="btn btn-ink btn-s" href="#">Підібрати охорону</a>
+    <a class="icon-btn" href="tel:+380675495710" aria-label="Подзвонити"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2"/></svg></a>
+    <button class="icon-btn" aria-label="Меню"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7h18M3 12h18M3 17h18"/></svg></button>
+  </div>
+</header>
+
+<main>
+<section class="wrap hero">
+  <div class="dateline label"><span>Фізична й особиста охорона · Київ</span><span>Хто стоїть на посту – розповідаємо нижче</span></div>
+  <h1>Охорона з бойовим <em>досвідом</em></h1>
+
+  <div class="hero-row">
+    <div class="intro">
+      <p>Фізична й особиста охорона в Києві. <span>На постах – ветерани війни та колишні військові.</span></p>
+      <div class="cta">
+        <a class="btn btn-ink" href="#">Підібрати охорону <span aria-hidden="true">→</span></a>
+        <a class="link" href="tel:+380675495710">Подзвонити</a>
+      </div>
+    </div>
+    <div class="roles">
+      <a class="role" href="#r1">
+        <figure><img src="img/05-kpp-600.webp" alt="Охоронець на КПП біля шлагбаума" width="600" height="336" style="object-position:86% 50%"><span class="tag">ілюстративне фото</span></figure>
+        <figcaption><span class="no">01</span><b>Охоронець об’єкта</b></figcaption>
+      </a>
+      <a class="role" href="#r2">
+        <figure><img src="img/08-escort-600.webp" alt="Охоронець відчиняє клієнтці двері автомобіля" width="600" height="336" style="object-position:28% 50%"><span class="tag">ілюстративне фото</span></figure>
+        <figcaption><span class="no">02</span><b>Особиста охорона</b></figcaption>
+      </a>
+      <a class="role" href="#r3">
+        <figure><img src="img/01-office-600.webp" alt="Охоронець біля рецепції в холі бізнес-центру" width="600" height="336" style="object-position:78% 50%"><span class="tag">ілюстративне фото</span></figure>
+        <figcaption><span class="no">03</span><b>Старший зміни</b></figcaption>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="wrap role-open" id="r1">
+  <div class="tabs" role="tablist" aria-label="Ролі">
+    <button role="tab" aria-selected="true">Охоронець об’єкта</button>
+    <button role="tab" aria-selected="false">Особиста охорона</button>
+    <button role="tab" aria-selected="false">Старший зміни</button>
+  </div>
+  <div class="ro-grid">
+    <div class="ro-photo"><img src="img/02-warehouse-1200.webp" alt="Охоронець відчиняє ворота на територію складу" width="1200" height="671" loading="lazy" style="object-position:72% 50%"><span class="tag">ілюстративне фото</span></div>
+    <div class="ro-text">
+      <p class="label">Роль 01 · Хто на постах</p>
+      <h2>Що означає бути <em>охоронцем об’єкта</em></h2>
+      <div class="q"><span class="n">i</span><div><h3>Витримка</h3><p>Спокійно тримає пост і в тиху ніч, і в конфлікт.</p></div></div>
+      <div class="q"><span class="n">ii</span><div><h3>Уважність</h3><p>Помічає, що змінилось на об’єкті, раніше за інших.</p></div></div>
+      <div class="q"><span class="n">iii</span><div><h3>Дисципліна</h3><p>Обходи, журнал, зв’язок – за правилами, щозміни.</p></div></div>
+      <span class="draft">[текст якостей – погодити з клієнтом]</span>
+    </div>
+  </div>
+</section>
+</main>
+</body>
+</html>

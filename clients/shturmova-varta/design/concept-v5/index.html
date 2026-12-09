@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Три напрями першого екрана · Штурмова варта</title>
+<style>
+:root{--bg:#F4F4F2;--card:#FFFFFF;--ink:#16181B;--muted:#5B626B;--line:#DCDFE2}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.55;overflow-x:hidden}
+a{color:inherit}
+img{display:block;max-width:100%;height:auto}
+.wrap{max-width:1480px;margin:0 auto;padding:0 clamp(16px,3vw,40px)}
+header{padding:48px 0 32px}
+header p.k{font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+header h1{font-size:clamp(30px,4vw,48px);line-height:1.08;letter-spacing:-.02em;margin:10px 0 14px}
+header p{max-width:72ch;color:var(--muted)}
+.dirs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.dir{background:var(--card);border:1px solid var(--line);display:flex;flex-direction:column}
+.shot{position:relative;display:block;background:#000;aspect-ratio:1440/900;overflow:hidden}
+.shot img{width:100%;height:100%;object-fit:cover;object-position:top}
+.shot .m{position:absolute;right:12px;bottom:12px;width:22%;border:3px solid #fff;box-shadow:0 8px 24px rgba(0,0,0,.35);aspect-ratio:360/800;height:auto}
+.shot .m img{object-fit:cover;object-position:top}
+.body{padding:24px;display:flex;flex-direction:column;gap:18px;flex:1}
+.title{display:flex;gap:12px;align-items:baseline}
+.title b{font-size:13px;font-weight:700;border:1.5px solid var(--ink);padding:1px 8px}
+.title h2{font-size:24px;letter-spacing:-.01em;line-height:1.15}
+.idea{font-size:17px}
+dl{display:grid;grid-template-columns:96px 1fr;gap:8px 12px;font-size:14px;border-top:1px solid var(--line);padding-top:16px}
+dt{color:var(--muted)}
+.sw{display:flex;flex-wrap:wrap;gap:6px}
+.sw span{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+.sw i{width:18px;height:18px;border:1px solid rgba(0,0,0,.12);display:inline-block}
+.diff{font-size:14px;color:var(--muted);border-top:1px solid var(--line);padding-top:16px}
+.diff b{color:var(--ink)}
+.links{margin-top:auto;display:flex;gap:16px;flex-wrap:wrap;font-weight:600;font-size:15px}
+.links a{text-decoration:none;border-bottom:2px solid var(--ink)}
+.ask{margin:56px 0 80px;background:var(--card);border:1px solid var(--line);padding:32px}
+.ask h2{font-size:26px;margin-bottom:20px}
+.ask ol{display:grid;gap:20px;padding-left:20px}
+.ask li b{display:block;margin-bottom:6px}
+.ask ul{list-style:none;display:flex;flex-wrap:wrap;gap:8px}
+.ask ul li{font-size:14px;border:1px solid var(--line);padding:4px 10px}
+.ask ul li:first-child{border-color:var(--ink);font-weight:600}
+.notes{margin-top:24px;font-size:14px;color:var(--muted)}
+@media (max-width:1100px){.dirs{grid-template-columns:1fr}}
+@media (max-width:640px){.ask{padding:20px}dl{grid-template-columns:1fr}dt{margin-top:6px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <p class="k">Штурмова варта · Етап 0 · концепція v5 · 09.12.2026</p>
+  <h1>Три напрями першого екрана</h1>
+  <p>Перший екран і шматок наступного блоку в кожному напрямі, на 1440 і 360 px. Тексти – погоджені H1, підзаголовок і дві дії. Фото – наявні згенеровані, всюди з позначкою «ілюстративне фото». Цифр, клієнтів і відгуків немає – де напрям їх просить, стоять заглушки [уточнити]. Від «Дії» всі три відходять однаково: жодних градієнтних фонів, пігулкових плиток по центру і «державної» структури.</p>
+</header>
+
+<section class="dirs">
+  <article class="dir">
+    <a class="shot" href="a.html"><img src="shots/a-1440.png" alt="Напрям A на 1440 px" width="1440" height="900"><span class="m"><img src="shots/a-360.png" alt="Напрям A на 360 px" width="720" height="1600"></span></a>
+    <div class="body">
+      <div class="title"><b>A</b><h2>Тактичний екран</h2></div>
+      <p class="idea">Сайт як черговий пульт: нічне фото поста, поверх – шар даних (координати Києва, живий київський час, «пости працюють»), величезні капітелі і один сигнальний помаранч.</p>
+      <dl>
+        <dt>Референси</dt><dd>Darknode (HUD, X/Y, годинник, перемикачі) + «Птахи Мадяра» (чорна база, великі цифри)</dd>
+        <dt>Палітра</dt><dd><div class="sw"><span><i style="background:#0A0B0D"></i>#0A0B0D база</span><span><i style="background:#121418"></i>#121418 панелі</span><span><i style="background:#EDEBE6"></i>#EDEBE6 текст</span><span><i style="background:#9AA0A8"></i>#9AA0A8 другорядний</span><span><i style="background:#FF5B1F"></i>#FF5B1F акцент</span></div></dd>
+        <dt>Шрифти</dt><dd>Oswald 600 (заголовки, капітелі) + JetBrains Mono (HUD, текст, кнопки)</dd>
+        <dt>Наступний блок</dt><dd>«Цифри, які можна перевірити» – 4 великі контурні [N], усі [уточнити – анкета]</dd>
+      </dl>
+      <p class="diff"><b>Чим відрізняється:</b> єдиний темний; довіру дає «бойова» інформаційна мова і цифри, а не люди чи інструмент. Найсміливіший, найдалі від «Дії». Ризик – здаватись надто військовим; тримаємо межу: без символіки, лише дані й типографіка.</p>
+      <div class="links"><a href="a.html">Відкрити ескіз</a><a href="shots/a-360-full.png">Мобільний повністю</a></div>
+    </div>
+  </article>
+
+  <article class="dir">
+    <a class="shot" href="b.html"><img src="shots/b-1440.png" alt="Напрям B на 1440 px" width="1440" height="900"><span class="m"><img src="shots/b-360.png" alt="Напрям B на 360 px" width="720" height="1600"></span></a>
+    <div class="body">
+      <div class="title"><b>B</b><h2>Преміальна безпека</h2></div>
+      <p class="idea">Охорона як продукт: стриманий графіт на холодному світлому, головний елемент першого екрана – робочий конфігуратор «Підбір охорони» (об’єкт / особиста, що охороняємо, режим, кількість постів).</p>
+      <dl>
+        <dt>Референси</dt><dd>Ajax Systems (преміальний технологічний тон, інструменти до заявки) + трохи Anduril (гасла з трьох слів у картках)</dd>
+        <dt>Палітра</dt><dd><div class="sw"><span><i style="background:#F3F3F1"></i>#F3F3F1 фон</span><span><i style="background:#FFFFFF"></i>#FFFFFF картки</span><span><i style="background:#16181B"></i>#16181B графіт</span><span><i style="background:#5B626B"></i>#5B626B другорядний</span><span><i style="background:#2BD47D"></i>#2BD47D індикатор</span></div></dd>
+        <dt>Шрифти</dt><dd>Wix Madefor Display 600 (заголовки) + Wix Madefor Text (текст, інтерфейс)</dd>
+        <dt>Наступний блок</dt><dd>«Два напрями – одна команда»: дві великі темні продуктові картки – охорона об’єктів і особиста</dd>
+      </dl>
+      <p class="diff"><b>Чим відрізняється:</b> найбільш «бізнесовий» і зрозумілий для закупівельника; заявка починається одразу з першого екрана. Зелений – лише як індикатор статусу. Найближчий до звичного вебу, тому «Дію» відсікаємо асиметрією, графітовими панелями і прямокутними кнопками замість пігулок.</p>
+      <div class="links"><a href="b.html">Відкрити ескіз</a><a href="shots/b-360-full.png">Мобільний повністю</a></div>
+    </div>
+  </article>
+
+  <article class="dir">
+    <a class="shot" href="c.html"><img src="shots/c-1440.png" alt="Напрям C на 1440 px" width="1440" height="900"><span class="m"><img src="shots/c-360.png" alt="Напрям C на 360 px" width="720" height="1600"></span></a>
+    <div class="body">
+      <div class="title"><b>C</b><h2>Люди і ролі</h2></div>
+      <p class="idea">Редакційна шпальта: величезний антиквенний заголовок, під ним – три чорно-білі портрети ролей (охоронець об’єкта, особиста охорона, старший зміни). Продаємо людей, які стоять на посту.</p>
+      <dl>
+        <dt>Референси</dt><dd>«Хартія» (ролі, «що означає бути…», три якості) + «Птахи Мадяра» (сильна типографіка, ч/б фото)</dd>
+        <dt>Палітра</dt><dd><div class="sw"><span><i style="background:#EDEAE3"></i>#EDEAE3 папір</span><span><i style="background:#121212"></i>#121212 чорнило</span><span><i style="background:#5A564F"></i>#5A564F підписи</span><span><i style="background:#CFCAC0"></i>#CFCAC0 тонкі лінії</span><span><i style="background:#2A3FD0"></i>#2A3FD0 акцент</span></div></dd>
+        <dt>Шрифти</dt><dd>Literata 600 + курсив (заголовки, номери) + Inter Tight (текст, кнопки)</dd>
+        <dt>Наступний блок</dt><dd>Вкладки ролей і розворот «Що означає бути охоронцем об’єкта» з трьома якостями [текст – погодити]</dd>
+      </dl>
+      <p class="diff"><b>Чим відрізняється:</b> єдиний з антиквою і акцентом на обличчях; тихий і людський, як журнал, без «техніки». Найсильніше працюватиме з реальними фото команди – на згенерованих це лише ескіз.</p>
+      <div class="links"><a href="c.html">Відкрити ескіз</a><a href="shots/c-360-full.png">Мобільний повністю</a></div>
+    </div>
+  </article>
+</section>
+
+<section class="ask">
+  <h2>Що погодити</h2>
+  <ol>
+    <li><b>Який напрям беремо в повний макет?</b>
+      <ul><li>A – Тактичний екран (рекомендую: найсильніше розходиться з «Дією» і з конкурентами)</li><li>B – Преміальна безпека</li><li>C – Люди і ролі</li><li>Гібрид: A за основу + блок ролей із C</li></ul></li>
+    <li><b>Головний візуал першого екрана</b>
+      <ul><li>Наявні згенеровані фото з позначкою (як зараз)</li><li>Зйомка реальних постів і людей клієнта</li><li>Генерація нових нічних кадрів (потрібен ліміт кредитів)</li></ul></li>
+    <li><b>Великі цифри (A) – що реально дасть клієнт в анкеті?</b>
+      <ul><li>Роки досвіду + кількість об’єктів + частка ветеранів</li><li>Лише частка ветеранів і роки</li><li>Цифр не буде – блок замінюємо на «Хто на постах»</li></ul></li>
+    <li><b>Рядок «Пости працюють» і живий годинник (A)</b>
+      <ul><li>Лишаємо як настрій, без конкретних даних</li><li>Прибираємо статус, лишаємо лише час і координати</li><li>Прибираємо весь HUD-шар</li></ul></li>
+  </ol>
+  <p class="notes">Перевірено: 1440 і 360 px, горизонтальної прокрутки немає в жодному ескізі (у C на мобільному ролі гортаються всередині стрічки – це навмисно). Контраст тексту – від 4,9:1 і вище в усіх палітрах. Unbounded не використано. Не перевіряли: реальні пристрої і Safari, вигляд на 768 px (працює, але не вичитувався).</p>
+</section>
+</div>
+</body>
+</html>

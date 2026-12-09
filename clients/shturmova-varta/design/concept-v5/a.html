@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Напрям A – Тактичний екран · Штурмова варта</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Oswald:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0A0B0D;          /* база – майже чорний */
+  --panel:#121418;       /* панелі, другий шар */
+  --line:#2A2E35;        /* лінії сітки, рамки */
+  --text:#EDEBE6;        /* основний текст – кістяний білий, 16,5:1 */
+  --muted:#9AA0A8;       /* другорядний текст, 7,5:1 */
+  --signal:#FF5B1F;      /* єдиний акцент – сигнальний помаранч, 6,3:1 */
+  --f-display:"Oswald", "Arial Narrow", sans-serif;
+  --f-mono:"JetBrains Mono", ui-monospace, monospace;
+  --gutter:clamp(16px, 3vw, 40px);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--text);font-family:var(--f-mono);font-size:16px;line-height:1.5;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.mono-s{font-family:var(--f-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+
+/* ---------- шапка ---------- */
+.top{position:fixed;inset:0 0 auto 0;z-index:20;height:64px;display:flex;align-items:center;gap:32px;padding:0 var(--gutter);border-bottom:1px solid var(--line);background:rgba(10,11,13,.72);backdrop-filter:blur(8px)}
+.logo{display:flex;align-items:center;gap:12px}
+.logo-mark{width:36px;height:36px;display:grid;place-items:center;background:var(--signal);color:var(--bg);font-family:var(--f-display);font-weight:600;font-size:17px;letter-spacing:.02em}
+.logo-word{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;line-height:1.2}
+.nav{display:flex;gap:28px;margin-left:24px;padding-left:32px;border-left:1px solid var(--line);height:100%;align-items:center}
+.nav a{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.nav a:hover{color:var(--text)}
+.top-right{margin-left:auto;display:flex;align-items:center;gap:24px}
+.top-phone{font-size:14px;font-weight:500}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:12px;height:56px;padding:0 24px;font-family:var(--f-mono);font-size:14px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;transition:background .2s,color .2s}
+.btn-signal{background:var(--signal);color:var(--bg)}
+.btn-signal:hover{background:var(--text)}
+.btn-line{border:1px solid var(--text);color:var(--text)}
+.btn-line:hover{background:var(--text);color:var(--bg)}
+.btn-s{height:40px;padding:0 16px;font-size:12px}
+.icon-btn{display:none;width:44px;height:44px;border:1px solid var(--line);place-items:center}
+
+/* ---------- перший екран ---------- */
+.hero{position:relative;min-height:max(760px,100svh);padding:64px var(--gutter) 0;display:flex;flex-direction:column;overflow:hidden;isolation:isolate}
+.hero-photo{position:absolute;inset:0;z-index:-2}
+.hero-photo img{width:100%;height:100%;object-fit:cover;object-position:70% 40%;filter:grayscale(1) contrast(1.15) brightness(.55)}
+.hero::before{content:"";position:absolute;inset:0;z-index:-1;
+  background:
+    linear-gradient(90deg, rgba(10,11,13,.92) 0%, rgba(10,11,13,.55) 45%, rgba(10,11,13,.15) 75%),
+    linear-gradient(0deg, rgba(10,11,13,1) 0%, rgba(10,11,13,0) 40%),
+    repeating-linear-gradient(0deg, rgba(237,235,230,.035) 0 1px, transparent 1px 4px);}
+/* сітка HUD */
+.grid-lines{position:absolute;inset:64px 0 0 0;z-index:-1;pointer-events:none;
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:120px 120px;opacity:.28;mask-image:linear-gradient(90deg,transparent,#000 30%,#000 70%,transparent)}
+.hud{display:flex;justify-content:space-between;align-items:flex-start;padding-top:24px;color:var(--muted)}
+.hud-col{display:grid;gap:4px}
+.hud b{color:var(--text);font-weight:500}
+.hud .dot{display:inline-block;width:8px;height:8px;background:var(--signal);margin-right:8px;vertical-align:1px;animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35}}
+.hud-r{text-align:right}
+
+/* рамка-ціль навколо людини на фото */
+.lock{position:absolute;left:54%;top:37%;width:18%;height:59%;pointer-events:none}
+.lock i{position:absolute;width:18px;height:18px;border-color:var(--signal);border-style:solid;border-width:0}
+.lock i:nth-child(1){left:0;top:0;border-left-width:2px;border-top-width:2px}
+.lock i:nth-child(2){right:0;top:0;border-right-width:2px;border-top-width:2px}
+.lock i:nth-child(3){left:0;bottom:0;border-left-width:2px;border-bottom-width:2px}
+.lock i:nth-child(4){right:0;bottom:0;border-right-width:2px;border-bottom-width:2px}
+.lock span{position:absolute;left:0;top:-28px;white-space:nowrap;font-size:11px;letter-spacing:.1em;background:var(--signal);color:var(--bg);padding:3px 8px;font-weight:700}
+.photo-tag{position:absolute;right:var(--gutter);bottom:40px;font-size:11px;letter-spacing:.08em;color:var(--muted);text-transform:uppercase}
+
+.hero-main{margin-top:auto;padding-bottom:48px;max-width:820px}
+.eyebrow{display:flex;align-items:center;gap:12px;margin-bottom:20px;color:var(--muted)}
+.eyebrow::before{content:"";width:40px;height:1px;background:var(--signal)}
+h1{font-family:var(--f-display);font-weight:600;text-transform:uppercase;font-size:clamp(52px,8.4vw,128px);line-height:1.18;letter-spacing:-.005em}
+h1 em{font-style:normal;color:var(--signal)}
+.lead{margin-top:28px;max-width:560px;font-size:17px;line-height:1.6;color:var(--text)}
+.lead span{color:var(--muted)}
+
+.console{margin-top:32px}
+.console-h{display:flex;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line);color:var(--muted)}
+.console-b{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.switch{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);width:260px;background:rgba(18,20,24,.8)}
+.switch button{height:54px;font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);transition:background .2s,color .2s}
+.switch button[aria-pressed="true"]{background:var(--text);color:var(--bg)}
+.switch-hint{flex-basis:100%;order:5;font-size:13px;color:var(--muted)}
+
+
+/* ---------- наступний блок (ритм) ---------- */
+.proof{border-top:1px solid var(--line);padding:96px var(--gutter) 120px;position:relative}
+.proof-head{display:grid;grid-template-columns:repeat(12,1fr);gap:24px;align-items:end;margin-bottom:64px}
+.proof-head .mono-s{grid-column:1/4;color:var(--muted)}
+.proof-head h2{grid-column:4/11;font-family:var(--f-display);font-weight:500;text-transform:uppercase;font-size:clamp(36px,4.4vw,64px);line-height:1}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line)}
+.stat{padding:32px 24px 0 0;border-right:1px solid var(--line);margin-right:24px}
+.stat:last-child{border-right:0;margin-right:0}
+.stat .n{font-family:var(--f-display);font-weight:500;font-size:clamp(72px,8vw,136px);line-height:1.05;color:transparent;-webkit-text-stroke:1.5px var(--text)}
+.stat .n.on{color:var(--text);-webkit-text-stroke:0}
+.stat p{margin-top:20px;font-size:14px;color:var(--muted);max-width:240px}
+.stat .todo{display:inline-block;margin-top:12px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--signal);border:1px dashed var(--signal);padding:2px 8px}
+
+@media (max-width:1080px){
+  .nav{display:none}
+  .stats{grid-template-columns:1fr 1fr;row-gap:40px}
+  .stat:nth-child(2){border-right:0;margin-right:0}
+  .proof-head .mono-s,.proof-head h2{grid-column:1/-1}
+}
+@media (max-width:640px){
+  .top{gap:12px;height:60px}
+  .logo-word{display:none}
+  .top-phone,.top .btn{display:none}
+  .icon-btn{display:grid}
+  .top-right{gap:8px}
+  .hero{padding-top:60px;min-height:auto}
+  .hero-photo{bottom:auto;height:380px}
+  .hero-photo img{object-position:86% 30%}
+  .hero::before{background:
+    linear-gradient(0deg, rgba(10,11,13,1) 0, rgba(10,11,13,1) calc(100% - 380px), rgba(10,11,13,0) calc(100% - 140px)),
+    linear-gradient(90deg, rgba(10,11,13,.75), rgba(10,11,13,.1));}
+  .grid-lines{display:none}
+  .lock{display:none}
+  .hud{padding-top:16px;font-size:11px}
+  .hud .hide-m{display:none}
+  .photo-tag{top:304px;bottom:auto;right:16px;font-size:10px}
+  .hero-main{margin-top:200px;padding-bottom:32px}
+  .eyebrow{margin-bottom:14px;font-size:11px}
+  .eyebrow::before{width:24px}
+  h1{font-size:50px;line-height:1.18}
+  .lead{margin-top:18px;font-size:15px}
+  .console-h{display:none}
+
+  .console{margin-top:24px}
+  .console-b{display:grid;gap:12px}
+  .switch{width:100%}
+  .switch-hint{display:none}
+  .proof{padding:64px 16px 72px}
+  .proof-head{margin-bottom:40px}
+  .stats{grid-template-columns:1fr}
+  .stat{border-right:0;margin-right:0;padding:20px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:132px 1fr;gap:12px;align-items:center}
+  .stat p{margin-top:0}
+  .stat .n{font-size:60px}
+}
+@media (prefers-reduced-motion:reduce){.hud .dot{animation:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="#"><span class="logo-mark">ШВ</span><span class="logo-word">Штурмова<br>варта</span></a>
+  <nav class="nav" aria-label="Основна навігація">
+    <a href="#">Послуги</a><a href="#">Хто на постах</a><a href="#">Як починаємо</a><a href="#">Контакти</a>
+  </nav>
+  <div class="top-right">
+    <a class="top-phone" href="tel:+380675495710">+380 67 549 5710</a>
+    <a class="btn btn-signal btn-s" href="#">Підібрати охорону</a>
+    <a class="icon-btn" href="tel:+380675495710" aria-label="Подзвонити"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2"/></svg></a>
+    <button class="icon-btn" aria-label="Меню"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7h18M3 12h18M3 17h18"/></svg></button>
+  </div>
+</header>
+
+<main>
+<section class="hero">
+  <div class="hero-photo"><img src="img/05-kpp-1200.webp" alt="Охоронець на КПП біля шлагбаума" width="1200" height="671"></div>
+  <div class="grid-lines" aria-hidden="true"></div>
+  <div class="lock" aria-hidden="true"><i></i><i></i><i></i><i></i><span class="mono-s">Пост · на зміні</span></div>
+  <span class="photo-tag">ілюстративне фото</span>
+
+  <div class="hud mono-s" aria-hidden="true">
+    <div class="hud-col">
+      <span>X: <b>50.4501° N</b></span>
+      <span>Y: <b>30.5234° E</b></span>
+      <span class="hide-m">Київ · сектор центр</span>
+    </div>
+    <div class="hud-col hud-r">
+      <span>Київ · <b id="tz">UTC+2</b></span>
+      <span><b id="clock">23:41:07</b></span>
+      <span><i class="dot"></i>Пости працюють</span>
+    </div>
+  </div>
+
+  <div class="hero-main">
+    <div>
+      <p class="eyebrow mono-s">Фізична й особиста охорона · Київ</p>
+      <h1>Охорона<br>з бойовим<br><em>досвідом</em></h1>
+      <p class="lead">Фізична й особиста охорона в Києві. <span>На постах – ветерани війни та колишні військові.</span></p>
+    </div>
+    <div class="console">
+
+      <div class="console-b">
+        <div class="switch" role="group" aria-label="Тип охорони">
+          <button type="button" aria-pressed="true" data-k="obj">Об’єкт</button>
+          <button type="button" aria-pressed="false" data-k="per">Особа</button>
+        </div>
+        <p class="switch-hint" id="hint">Офіс, склад, будмайданчик, КПП, приватний будинок, захід.</p>
+        <a class="btn btn-signal" href="#">Підібрати охорону <span aria-hidden="true">→</span></a>
+        <a class="btn btn-line" href="tel:+380675495710">Подзвонити</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="proof">
+  <div class="proof-head">
+    <p class="mono-s">02 / Звіт поста</p>
+    <h2>Цифри, які можна перевірити</h2>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="n">[N]</div><div><p>років досвіду команди</p><span class="todo">уточнити – анкета</span></div></div>
+    <div class="stat"><div class="n">[N]</div><div><p>об’єктів зараз під охороною</p><span class="todo">уточнити – анкета</span></div></div>
+    <div class="stat"><div class="n">[N]%</div><div><p>охоронців – ветерани і колишні військові</p><span class="todo">уточнити – анкета</span></div></div>
+    <div class="stat"><div class="n">[N]</div><div><p>постів на зміні щодоби</p><span class="todo">уточнити – анкета</span></div></div>
+  </div>
+</section>
+</main>
+
+<script>
+(function(){
+  var c=document.getElementById('clock'),tz=document.getElementById('tz');
+  function tick(){
+    var d=new Date();
+    c.textContent=d.toLocaleTimeString('uk-UA',{timeZone:'Europe/Kyiv',hour12:false});
+    try{var p=new Intl.DateTimeFormat('en',{timeZone:'Europe/Kyiv',timeZoneName:'shortOffset'}).formatToParts(d).find(function(x){return x.type==='timeZoneName'});if(p)tz.textContent=p.value.replace('GMT','UTC');}catch(e){}
+  }
+  if(!/still/.test(location.search)){tick();setInterval(tick,1000);}
+  var hints={obj:'Офіс, склад, будмайданчик, КПП, приватний будинок, захід.',per:'Супровід у місті, поїздки, ділові зустрічі, приватні події.'};
+  document.querySelectorAll('.switch button').forEach(function(b){
+    b.addEventListener('click',function(){
+      document.querySelectorAll('.switch button').forEach(function(x){x.setAttribute('aria-pressed',x===b)});
+      document.getElementById('hint').textContent=hints[b.dataset.k];
+    });
+  });
+})();
+</script>
+</body>
+</html>
