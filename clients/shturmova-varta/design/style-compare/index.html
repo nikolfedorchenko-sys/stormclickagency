@@ -1,0 +1,200 @@
+<title>Брендбук чи v6</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans+Extra+Condensed:wght@700;800&family=Fira+Sans:wght@400;500;600&display=swap">
+<style>
+:root{
+  --page:#F3F1EC;--ink:#16181C;--muted:#5F646C;--line:#D9D5CC;--card:#FFFFFF;
+  /* брендбук */
+  --b-graphite:#16181C;--b-night:#23262C;--b-paper:#F3F1EC;--b-signal:#FF5B1F;--b-steel:#A3A8B0;
+  /* v6 A */
+  --v-asphalt:#1D2227;--v-shadow:#14181C;--v-sodium:#F2A23A;--v-concrete:#A9B0B5;--v-light:#F3F1EC;
+  color-scheme:light;
+}
+body{background:var(--page);color:var(--ink);font:400 17px/1.55 "Fira Sans","Segoe UI",Arial,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding-block:48px 80px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2{font-family:"Fira Sans Extra Condensed","Arial Narrow",sans-serif;font-weight:800;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(36px,5vw,60px)}
+h2{font-size:clamp(26px,3vw,36px);font-weight:700}
+.lead{max-width:62ch;color:var(--muted);margin:14px 0 0}
+.own{margin-top:20px;padding:16px 20px;background:var(--card);border-left:4px solid var(--ink);max-width:70ch}
+.own p{margin:0}
+.heads{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:48px;position:sticky;top:env(safe-area-inset-top,0px);background:var(--page);padding-block:12px;z-index:2;border-bottom:1px solid var(--line)}
+.heads div{font-weight:600}
+.heads small{display:block;font-weight:400;color:var(--muted);font-size:14px}
+section.row{padding-block:40px;border-bottom:1px solid var(--line)}
+.row-head{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;margin-bottom:18px}
+.row-head p{margin:0;color:var(--muted);max-width:60ch}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.pair>*{min-width:0}
+.note{font-size:15px;color:var(--muted);margin:10px 0 0}
+.same{display:inline-block;background:#E6EFE3;color:#2E5A2A;font-size:14px;font-weight:600;padding:2px 10px}
+
+/* hero samples */
+.hero{position:relative;overflow:hidden;min-height:400px;padding:22px;display:flex;flex-direction:column;justify-content:space-between;color:#F3F1EC}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
+.hero::after{content:"";position:absolute;inset:0;z-index:1}
+.hero>*:not(img){position:relative;z-index:2}
+.hero .top{display:flex;align-items:center;gap:10px;font-family:"Fira Sans Extra Condensed",sans-serif;font-weight:800;font-size:20px;line-height:.95}
+.hero h3{font-family:"Fira Sans Extra Condensed",sans-serif;font-weight:800;font-size:clamp(34px,4vw,52px);line-height:1.02;margin:0 0 10px;max-width:11ch}
+.hero p{margin:0 0 16px;font-size:15px;max-width:36ch}
+.btn{display:inline-block;font-weight:600;font-size:15px;padding:12px 20px;text-decoration:none}
+.hb{background:var(--b-graphite)}
+.hb::after{background:linear-gradient(90deg,rgba(22,24,28,.92) 35%,rgba(22,24,28,.35))}
+.hb .btn{background:var(--b-signal);color:#16181C;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,0 100%)}
+.hb .lab{font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--b-steel);margin-bottom:10px}
+.hv{background:var(--v-shadow)}
+.hv::after{background:linear-gradient(90deg,rgba(20,24,28,.92) 35%,rgba(20,24,28,.35))}
+.hv .btn{background:var(--v-light);color:#14181C}
+.hv .lab{font-size:14px;color:var(--v-concrete);margin-bottom:10px}
+.hv .lab b{color:var(--v-sodium);font-weight:600}
+
+/* marks */
+.marks{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.marks div{display:grid;place-items:center;padding:28px 10px}
+.marks svg{width:88px;height:88px}
+
+/* swatches */
+.sw{display:grid;gap:8px}
+.sw div{display:flex;align-items:center;gap:12px;font-size:15px}
+.sw i{flex:none;width:56px;height:40px;border:1px solid rgba(0,0,0,.08)}
+.sw code{font:500 14px/1 "Fira Sans",sans-serif;color:var(--muted)}
+
+/* buttons demo */
+.btns{display:flex;flex-wrap:wrap;gap:14px;align-items:center;padding:24px}
+.ghost{border:1px solid currentColor;padding:11px 19px;font-weight:600;font-size:15px}
+.cut{clip-path:polygon(0 0,calc(100% - 32px) 0,100% 32px,100% 100%,0 100%)}
+.photo{display:block;width:100%;aspect-ratio:16/10;object-fit:cover}
+
+/* labels */
+.labdemo{padding:24px;background:var(--card)}
+.labdemo .k1{font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#C23C0A}
+.labdemo .k2{font-size:15px;color:var(--muted)}
+.labdemo h4{font-family:"Fira Sans Extra Condensed",sans-serif;font-weight:700;font-size:30px;line-height:1.05;margin:6px 0 0}
+
+.pick{margin-top:14px;font-size:15px}
+.pick b{font-weight:600}
+.final{margin-top:48px;max-width:70ch}
+.final ol{padding-left:22px}
+.final li{margin-bottom:6px}
+@media (max-width:720px){
+  .heads{display:none}
+  .pair{grid-template-columns:1fr}
+  .pair>*::before{display:block;font-size:14px;font-weight:600;margin-bottom:8px}
+  .pair>*:first-child::before{content:"Брендбук (листопад)"}
+  .pair>*:last-child::before{content:"Ескіз v6, напрям A"}
+}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+</style>
+
+<div class="wrap">
+  <h1>Брендбук чи ескіз v6: що лишаємо</h1>
+  <p class="lead">Ліворуч – стиль із погодженого брендбука (листопад). Праворуч – те, що я змінив в ескізі «Нічна зміна» без вашого погодження. По кожному пункту оберіть, що лишаємо. Поки вибору немає, макет не переробляю.</p>
+  <div class="own"><p>Моя помилка: у v6 я сам перефарбував квадрат у знаку, змінив фони й акцент і прибрав фірмовий скіс. Форма знака й шрифти лишились як у брендбуку.</p></div>
+
+  <div class="heads" aria-hidden="true">
+    <div>Брендбук (листопад)<small>tokens.css, logo/, brandbook.html</small></div>
+    <div>Ескіз v6, напрям A<small>concept-v6/a.html</small></div>
+  </div>
+
+  <section class="row" aria-labelledby="r0">
+    <div class="row-head"><h2 id="r0">Загальний вигляд</h2><p>Однаковий текст і фото, різниця лише в стилі.</p></div>
+    <div class="pair">
+      <div class="hero hb">
+        <img src="night-kpp-672.webp" alt="">
+        <div class="top"><svg width="34" height="34" viewBox="0 0 100 100" aria-hidden="true"><path fill="#F3F1EC" d="M0 0H24V76H38V38H62V76H76V0H86L100 14V100H0Z"/><rect fill="#FF5B1F" x="38" y="14" width="24" height="24"/></svg>Штурмова<br>варта</div>
+        <div><div class="lab">Фізична охорона, Київ</div><h3>Охорона з бойовим досвідом</h3><p>Будмайданчики і техніка, склади й вантажі, спірні об’єкти. Фізична охорона в Києві.</p><a class="btn" href="#r0">Обговорити об’єкт</a></div>
+      </div>
+      <div class="hero hv">
+        <img src="night-kpp-672.webp" alt="">
+        <div class="top"><svg width="34" height="34" viewBox="0 0 100 100" aria-hidden="true"><path fill="#F3F1EC" d="M0 0H24V76H38V38H62V76H76V0H86L100 14V100H0Z"/><rect fill="#F2A23A" x="38" y="14" width="24" height="24"/></svg>Штурмова<br>варта</div>
+        <div><div class="lab"><b>●</b> Зараз на зміні</div><h3>Охорона з бойовим досвідом</h3><p>Будмайданчики і техніка, склади й вантажі, спірні об’єкти. Фізична охорона в Києві.</p><a class="btn" href="#r0">Обговорити об’єкт</a></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="row" aria-labelledby="r1">
+    <div class="row-head"><h2 id="r1">1. Колір квадрата в знаку</h2><p>Форма знака однакова. Відрізняється лише квадрат.</p></div>
+    <div class="pair">
+      <div>
+        <div class="marks">
+          <div style="background:#F3F1EC"><svg viewBox="0 0 100 100" aria-label="Знак, брендбук, на світлому"><path fill="#16181C" d="M0 0H24V76H38V38H62V76H76V0H86L100 14V100H0Z"/><rect fill="#FF5B1F" x="38" y="14" width="24" height="24"/></svg></div>
+          <div style="background:#16181C"><svg viewBox="0 0 100 100" aria-label="Знак, брендбук, на темному"><path fill="#F3F1EC" d="M0 0H24V76H38V38H62V76H76V0H86L100 14V100H0Z"/><rect fill="#FF5B1F" x="38" y="14" width="24" height="24"/></svg></div>
+        </div>
+        <p class="note">Сигнальний помаранчевий #FF5B1F. Яскравий, помітний здалеку, той самий, що на кнопках.</p>
+      </div>
+      <div>
+        <div class="marks">
+          <div style="background:#F3F1EC"><svg viewBox="0 0 100 100" aria-label="Знак, v6, на світлому"><path fill="#16181C" d="M0 0H24V76H38V38H62V76H76V0H86L100 14V100H0Z"/><rect fill="#F2A23A" x="38" y="14" width="24" height="24"/></svg></div>
+          <div style="background:#14181C"><svg viewBox="0 0 100 100" aria-label="Знак, v6, на темному"><path fill="#F3F1EC" d="M0 0H24V76H38V38H62V76H76V0H86L100 14V100H0Z"/><rect fill="#F2A23A" x="38" y="14" width="24" height="24"/></svg></div>
+        </div>
+        <p class="note">Бурштиновий #F2A23A – колір натрієвих ліхтарів уночі. Тепліший і тихіший, на світлому фоні читається слабше.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="row" aria-labelledby="r2">
+    <div class="row-head"><h2 id="r2">2. Акцент і кнопки</h2><p>Де і як використовується яскравий колір.</p></div>
+    <div class="pair">
+      <div style="background:#16181C;color:#F3F1EC">
+        <div class="btns"><span class="btn" style="background:#FF5B1F;color:#16181C;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,0 100%)">Обговорити об’єкт</span><span class="ghost">Подзвонити</span></div>
+        <p class="note" style="color:#A3A8B0;padding:0 24px 20px;margin:0">Помаранчевий – єдиний акцент: кнопки, знак, індикатори. Головна кнопка завжди помаранчева.</p>
+      </div>
+      <div style="background:#14181C;color:#F3F1EC">
+        <div class="btns"><span class="btn" style="background:#F3F1EC;color:#14181C">Обговорити об’єкт</span><span class="ghost">Подзвонити</span></div>
+        <p class="note" style="color:#A9B0B5;padding:0 24px 20px;margin:0">Бурштин – лише як «світло»: активний рядок, позначка зміни. Кнопки світлі, без кольору. Стриманіше, ближче до «преміум».</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="row" aria-labelledby="r3">
+    <div class="row-head"><h2 id="r3">3. Темні фони</h2><p>Різниця невелика: брендбук – нейтральний графіт, v6 – трохи синюватий асфальт.</p></div>
+    <div class="pair">
+      <div class="sw">
+        <div><i style="background:#16181C"></i>Графіт <code>#16181C</code></div>
+        <div><i style="background:#23262C"></i>Ніч <code>#23262C</code></div>
+        <div><i style="background:#F3F1EC"></i>Папір <code>#F3F1EC</code></div>
+        <div><i style="background:#D9D5CC"></i>Бетон <code>#D9D5CC</code></div>
+      </div>
+      <div class="sw">
+        <div><i style="background:#14181C"></i>Тінь <code>#14181C</code></div>
+        <div><i style="background:#1D2227"></i>Асфальт <code>#1D2227</code></div>
+        <div><i style="background:#F3F1EC"></i>Світло <code>#F3F1EC</code></div>
+        <div><i style="background:#A9B0B5"></i>Бетон <code>#A9B0B5</code></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="row" aria-labelledby="r4">
+    <div class="row-head"><h2 id="r4">4. Фірмовий скіс 45°</h2><p>У брендбуку правий верхній кут кнопок, фото й карток зрізаний. У v6 скосу немає.</p></div>
+    <div class="pair">
+      <div><img class="photo cut" src="night-kpp-672.webp" alt="Фото зі скосом кута, як у брендбуку"><p class="note">Впізнавана деталь, повторює зріз у знаку. Працює як підпис бренду.</p></div>
+      <div><img class="photo" src="night-kpp-672.webp" alt="Фото без скосу, як у v6"><p class="note">Прямі кути. Спокійніше, але бренд впізнається лише за знаком.</p></div>
+    </div>
+  </section>
+
+  <section class="row" aria-labelledby="r5">
+    <div class="row-head"><h2 id="r5">5. Мітки над заголовками</h2></div>
+    <div class="pair">
+      <div class="labdemo"><div class="k1">Напрями</div><h4>Що охороняємо</h4><p class="note">Великі літери з розрядкою, 13 px, помаранчевий текст.</p></div>
+      <div class="labdemo"><div class="k2">Напрями</div><h4>Що охороняємо</h4><p class="note">Звичайний регістр, сірий. Або мітки немає зовсім.</p></div>
+    </div>
+  </section>
+
+  <section class="row" aria-labelledby="r6">
+    <div class="row-head"><h2 id="r6">6. Шрифти</h2><span class="same">Однакові</span></div>
+    <p style="margin:0;max-width:62ch">Fira Sans Extra Condensed для заголовків і Fira Sans для тексту – і в брендбуку, і у v6. Тут вибирати нічого не треба. У v6 лише більший розмір головного заголовка.</p>
+  </section>
+
+  <div class="final">
+    <h2>Що погодити</h2>
+    <ol>
+      <li>Колір квадрата в знаку: помаранчевий з брендбука або бурштин v6.</li>
+      <li>Акцент і кнопки: помаранчеві кнопки чи світлі кнопки з бурштином лише як «світлом».</li>
+      <li>Темні фони: графіт чи асфальт.</li>
+      <li>Скіс 45°: лишити чи прибрати.</li>
+      <li>Мітки над заголовками: великі літери чи звичайний регістр.</li>
+    </ol>
+    <p class="note">Відповідайте в чаті – там готові варіанти.</p>
+  </div>
+</div>
