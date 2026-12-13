@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Штурмова варта – варіант B «Оберіть свій об’єкт»</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans+Extra+Condensed:wght@700;800&family=Fira+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="base.css">
+<style>
+/* B – «Оберіть свій об’єкт»: перший екран – вибір типу об’єкта; далі сторінка підлаштовується під вибір */
+
+/* Перший екран */
+.hero{min-height:calc(100vh - 77px);min-height:calc(100svh - 77px);display:flex;flex-direction:column;padding:clamp(32px,5vh,64px) 0 var(--s-5)}
+.hero .top{display:grid;grid-template-columns:repeat(12,1fr);gap:var(--s-4);align-items:end}
+.hero h1{grid-column:1/8}
+.hero .side{grid-column:8/13}
+.hero .sub{font-size:var(--fs-lead);line-height:1.45;max-width:32ch}
+.hero .acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:var(--s-4)}
+.pick{flex:1;display:flex;flex-direction:column;margin-top:clamp(32px,5vh,56px)}
+.pick .q{display:flex;align-items:center;gap:12px;margin-bottom:var(--s-3);color:var(--c-steel-light)}
+.pick .q i{width:10px;height:10px;background:var(--c-signal)}
+.doors{flex:1;display:grid;grid-template-columns:1fr 1fr .8fr;gap:var(--s-4);min-height:320px}
+.door{position:relative;display:flex;flex-direction:column;justify-content:flex-end;text-align:left;padding:var(--s-4);border:0;background:var(--c-night);color:var(--c-paper);cursor:pointer;overflow:hidden;clip-path:var(--clip-cut-lg)}
+.door .bg{position:absolute;inset:0}
+.door .bg img{width:100%;height:100%;object-fit:cover;transition:transform var(--dur-l) var(--ease-out)}
+.door .bg::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(22,24,28,.95) 0%,rgba(22,24,28,.55) 45%,rgba(22,24,28,.1) 100%)}
+.door:hover .bg img{transform:scale(1.03)}
+.door > span{position:relative;z-index:2}
+.door .name{font:700 clamp(28px,1.2rem + 1.4vw,40px)/1.02 var(--f-head)}
+.door .key{margin-top:var(--s-2);font-size:16px;line-height:1.4;color:var(--c-paper);max-width:34ch}
+.door .go{margin-top:var(--s-3);display:inline-flex;align-items:center;gap:10px;font-weight:600;font-size:15px;text-decoration:underline;text-decoration-color:var(--c-signal);text-decoration-thickness:2px;text-underline-offset:5px}
+.door .ph-tag{position:absolute;z-index:3;top:14px;bottom:auto;left:14px}
+.door.ph-site .note{position:relative;padding:0;background:none;margin-bottom:var(--s-3);z-index:2}
+.door.alt{background:var(--c-night)}
+.door.alt .fence{position:absolute;left:var(--s-4);right:var(--s-4);top:var(--s-4);height:44%;display:flex;align-items:flex-end;gap:14px;overflow:hidden}
+.door.alt .fence b{width:24px;flex:none;background:var(--c-night-line)}
+.door.alt .fence b.s{position:relative;height:48%}
+.door.alt .fence b.s::before,.who .fence b.s::before{content:"";position:absolute;left:0;right:0;top:-38px;aspect-ratio:1;background:var(--c-signal)}
+.door:focus-visible{outline:3px solid var(--c-focus);outline-offset:-3px}
+
+/* Вибраний напрям */
+.obj{padding:var(--section-y) 0}
+.obj .head{display:grid;grid-template-columns:repeat(12,1fr);gap:var(--s-4);align-items:end}
+.obj h2{grid-column:1/8}
+.obj .head p{grid-column:9/13;font-size:var(--fs-lead);color:var(--c-steel-light)}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:var(--s-5);border-bottom:1px solid var(--c-night-line)}
+.tab{position:relative;display:flex;align-items:center;gap:12px;min-height:64px;padding:14px 16px 14px 0;border:0;background:none;color:var(--c-steel-light);text-align:left;font:600 17px/1.25 var(--f-text);cursor:pointer}
+.tab i{flex:none;width:12px;height:12px;border:1.5px solid var(--c-field-line)}
+.tab[aria-selected="true"]{color:var(--c-paper)}
+.tab[aria-selected="true"] i{background:var(--c-signal);border-color:var(--c-signal)}
+.tab[aria-selected="true"]::after{content:"";position:absolute;left:0;right:16px;bottom:-1px;height:3px;background:var(--c-paper)}
+.tab:hover{color:var(--c-paper)}
+.panel{display:grid;grid-template-columns:repeat(12,1fr);gap:var(--s-4);margin-top:var(--s-6);align-items:start}
+.panel .ph{grid-column:1/8;aspect-ratio:4/3}
+.panel .ph.sq{aspect-ratio:1/1;grid-column:2/8}
+.panel .txt{grid-column:9/13}
+.panel h3{font-size:clamp(34px,1.4rem + 2vw,52px);line-height:var(--lh-h2)}
+.panel .key{margin-top:var(--s-3);font-size:var(--fs-lead);line-height:1.45}
+.panel ul{margin-top:var(--s-4)}
+.panel li{display:grid;grid-template-columns:18px 1fr;gap:12px;padding:12px 0;border-top:1px solid var(--c-night-line);font-size:16px}
+.panel li::before{content:"";width:8px;height:8px;margin-top:8px;background:var(--c-steel-light)}
+.panel .law{margin-top:var(--s-3);font-size:15px;color:var(--c-steel-light)}
+.panel .legal{margin-bottom:var(--s-3)}
+.panel .btn{margin-top:var(--s-4)}
+.panel .ph-site .note b{color:var(--c-todo-dark)}
+.panel.swap{animation:swap var(--dur-m) var(--ease-out)}
+@keyframes swap{from{opacity:.2;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* Хто на постах */
+.who{padding:var(--section-y) 0;background:var(--c-paper);color:var(--c-graphite)}
+.who .wrap{display:grid;grid-template-columns:repeat(12,1fr);gap:var(--s-4);align-items:start}
+.who .fence{grid-column:1/5;height:220px;display:flex;align-items:flex-end;gap:14px;overflow:hidden}
+.who .fence b{width:24px;flex:none;background:var(--c-graphite)}
+.who .fence b.s{position:relative;height:48%}
+.who .txt{grid-column:6/13}
+.who .state{margin-top:var(--s-3);font:700 clamp(26px,1.1rem + 1.2vw,38px)/1.1 var(--f-head)}
+.who .note{margin-top:var(--s-2);color:var(--c-steel)}
+.who .pts{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-4);margin-top:var(--s-5)}
+.who .pts li{border-top:1.5px solid var(--c-graphite);padding-top:var(--s-3)}
+.who .pts b{display:block;font:700 22px/1.15 var(--f-head);margin-bottom:6px}
+
+/* Заявка */
+.lead{padding:var(--section-y) 0}
+.lead .wrap{display:grid;grid-template-columns:repeat(12,1fr);gap:var(--s-4)}
+.lead .l{grid-column:1/6}
+.lead .l > p{margin-top:var(--s-3);font-size:var(--fs-lead);max-width:32ch}
+.lead .chosen{margin-top:var(--s-5)}
+.lead .call{margin-top:var(--s-5);padding-top:var(--s-4);border-top:1px solid var(--c-night-line)}
+.lead .phone{display:block;margin-top:var(--s-2);font:800 clamp(36px,1.4rem + 2vw,56px)/1 var(--f-head);text-decoration:none;font-variant-numeric:tabular-nums}
+.lead form{grid-column:7/13;background:var(--c-night);padding:var(--s-5);clip-path:var(--clip-cut-lg)}
+.lead .steps{display:flex;justify-content:space-between;margin-bottom:var(--s-4);color:var(--c-steel-light)}
+.lead form .btn{margin-top:var(--s-4);width:100%}
+.lead form .hint{margin-top:var(--s-3);font-size:15px;color:var(--c-steel-light)}
+
+@media (max-width:1100px){.doors{grid-template-columns:1fr 1fr}.door.alt{grid-column:1/-1;min-height:180px}}
+@media (max-width:900px){
+  .hero{min-height:0;padding-top:var(--s-5)}
+  .hero .top,.obj .head,.panel,.who .wrap,.lead .wrap{grid-template-columns:1fr}
+  .hero h1,.hero .side,.obj h2,.obj .head p,.panel .ph,.panel .txt,.who .fence,.who .txt,.lead .l,.lead form{grid-column:1/-1}
+  .hero .side{margin-top:var(--s-3)}
+  .hero .acts .btn,.hero .acts .btn-ghost{flex:1 1 auto}
+  .pick{margin-top:var(--s-5)}
+  .doors{grid-template-columns:1fr;gap:12px;min-height:0}
+  .door,.door.alt{grid-column:auto;min-height:0;display:grid;grid-template-columns:104px 1fr;gap:4px 16px;align-items:center;padding:0 var(--s-3) 0 0;clip-path:var(--clip-cut)}
+  .door .bg{position:relative;inset:auto;grid-row:1/4;height:100%;min-height:112px}
+  .door .bg::after{display:none}
+  .door .name{font-size:24px;padding-top:14px}
+  .door .key{display:none}
+  .door .go{margin:0 0 14px;font-size:15px}
+  .door .ph-tag,.door.ph-site .note,.door.ph-site::before{display:none}
+  .door.alt .fence{position:relative;inset:auto;grid-row:1/4;height:100%;min-height:112px;padding:14px 0 0 14px;gap:8px}
+  .door.alt .fence b{width:14px}
+  .door.alt .fence b.s{height:40%}
+  .door.alt .fence b.s::before,.who .fence b.s::before{top:-22px}
+  .tabs{grid-template-columns:1fr 1fr;border:0;gap:8px}
+  .tab{min-height:56px;padding:10px 12px;border:1.5px solid var(--c-night-line);font-size:15px}
+  .tab[aria-selected="true"]{border-color:var(--c-paper)}
+  .tab[aria-selected="true"]::after{display:none}
+  .panel{margin-top:var(--s-4)}
+  .panel .txt{margin-top:var(--s-3)}
+  .who .fence{height:96px;gap:8px}.who .fence b{width:14px}
+  .who .pts{grid-template-columns:1fr}
+  .lead form{padding:var(--s-4) var(--s-3);margin-top:var(--s-5)}
+}
+</style>
+</head>
+<body class="dark">
+
+<header class="hdr hdr--dark">
+  <div class="wrap">
+    <a class="logo" href="#"><img src="img/sv-horizontal-inverse.svg" width="294" height="22" alt="Штурмова варта"></a>
+    <nav aria-label="Головне меню"><a href="#obiekt">Напрями</a><a href="#obiekt" data-pick="4">Особиста охорона</a><a href="#posty">Хто на постах</a><a href="#zaiavka">Контакти</a></nav>
+    <a class="tel" href="tel:+380675495710">+380 67 549 5710</a>
+    <a class="btn" href="#zaiavka">Обговорити об’єкт</a>
+    <a class="icon" href="tel:+380675495710" aria-label="Подзвонити: +380 67 549 5710"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 3h4l2 5-3 2a12 12 0 0 0 6 6l2-3 5 2v4a2 2 0 0 1-2 2A18 18 0 0 1 3 5a2 2 0 0 1 2-2Z"/></svg></a>
+  </div>
+</header>
+
+<main>
+<section class="hero">
+  <div class="wrap top">
+    <h1>Охорона з бойовим досвідом</h1>
+    <div class="side">
+      <p class="sub">Будмайданчики і техніка, склади й вантажі. Фізична охорона в Києві.</p>
+      <div class="acts">
+        <a class="btn" href="#zaiavka">Обговорити об’єкт</a>
+        <a class="btn-ghost" href="tel:+380675495710">Подзвонити</a>
+      </div>
+    </div>
+  </div>
+  <div class="wrap pick">
+    <p class="q label"><i></i>Що потрібно охороняти?</p>
+    <div class="doors">
+      <button class="door ph-site" type="button" data-pick="1">
+        <span class="bg"><img src="img/construction-sketch.svg" width="800" height="600" alt=""></span>
+        <span class="note"><b>[фото будмайданчика – згенерувати або отримати від клієнта]</b></span>
+        <span class="name">Будмайданчик і техніка</span>
+        <span class="key">Техніка і матеріали на відкритій території – коли бригада вже пішла.</span>
+        <span class="go">Показати, як охороняємо</span>
+      </button>
+      <button class="door" type="button" data-pick="2">
+        <span class="bg"><img src="img/night-warehouse-1344.webp" srcset="img/night-warehouse-672.webp 672w, img/night-warehouse-1344.webp 1344w" sizes="(max-width:900px) 104px, 40vw" width="1344" height="752" alt=""></span>
+        <span class="ph-tag">ілюстративне фото</span>
+        <span class="name">Склад і вантаж</span>
+        <span class="key">Склад і вантаж – під контролем від воріт до відвантаження.</span>
+        <span class="go">Показати, як охороняємо</span>
+      </button>
+      <button class="door alt" type="button" data-pick="all">
+        <span class="fence" aria-hidden="true"><b style="height:70%"></b><b style="height:100%"></b><b class="s"></b><b style="height:55%"></b><b style="height:85%"></b><b style="height:62%"></b><b style="height:92%"></b></span>
+        <span class="name">Інший об’єкт або людина</span>
+        <span class="key">Усі напрями і особиста охорона – одразу під цим екраном.</span>
+        <span class="go">Усі напрями</span>
+      </button>
+    </div>
+  </div>
+</section>
+
+<section class="obj night" id="obiekt" aria-labelledby="obj-h">
+  <div class="wrap">
+    <div class="head">
+      <h2 id="obj-h">Що беремо під охорону</h2>
+      <p>Об’єкти, де втрата або зупинка коштують дорого.</p>
+    </div>
+    <div class="tabs" role="tablist" aria-label="Напрями">
+      <button class="tab" role="tab" id="t1" aria-controls="panel" aria-selected="true" data-pick="1"><i></i>Будмайданчики і техніка</button>
+      <button class="tab" role="tab" id="t2" aria-controls="panel" aria-selected="false" data-pick="2"><i></i>Логістика і цінні вантажі</button>
+      <button class="tab" role="tab" id="t3" aria-controls="panel" aria-selected="false" data-pick="3"><i></i>Об’єкти в корпоративному спорі</button>
+      <button class="tab" role="tab" id="t4" aria-controls="panel" aria-selected="false" data-pick="4"><i></i>Особиста охорона</button>
+    </div>
+    <div class="panel" id="panel" role="tabpanel" aria-labelledby="t1" aria-live="polite"></div>
+  </div>
+</section>
+
+<section class="who" id="posty" aria-labelledby="who-h">
+  <div class="wrap">
+    <div class="fence" aria-hidden="true"><b style="height:62%"></b><b style="height:88%"></b><b style="height:74%"></b><b style="height:100%"></b><b style="height:70%"></b><b class="s"></b><b style="height:80%"></b></div>
+    <div class="txt">
+      <h2 id="who-h">Хто на постах</h2>
+      <p class="state">Ветерани та співробітники з бойовим досвідом.</p>
+      <p class="note">Імен і подробиць служби не публікуємо.</p>
+      <ul class="pts">
+        <li><b>Свій пост.</b>Охоронець знає свій пост і порядок дій на ньому.</li>
+        <li><b>Вхід і територія.</b>Охоронець стежить за в’їздом і обходить територію всю зміну.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="lead dark" id="zaiavka" aria-labelledby="lead-h">
+  <div class="wrap">
+    <div class="l">
+      <h2 id="lead-h">Обговорити об’єкт</h2>
+      <p>Кілька питань про об’єкт – менеджер передзвонить <span class="todo">[уточнити: за скільки, анкета 3.2]</span>.</p>
+      <p class="chosen post-tag"><i></i><span id="chosen">Будмайданчик або техніка</span></p>
+      <div class="call">
+        <p class="muted">Не хочете заповнювати – подзвоніть.</p>
+        <a class="phone" href="tel:+380675495710">+380 67 549 5710</a>
+        <p class="muted" style="margin-top:8px"><span class="todo">[уточнити: графік лінії, анкета 3.1]</span></p>
+      </div>
+    </div>
+    <form onsubmit="return false" aria-label="Заявка, крок 1 з 4">
+      <div class="steps label"><span>Крок 1 – Що охороняти</span><span>1 / 4</span></div>
+      <fieldset class="choice">
+        <legend>Що потрібно охороняти?</legend>
+        <label><input type="radio" name="what" value="1" checked><span>Будмайданчик або техніку</span></label>
+        <label><input type="radio" name="what" value="2"><span>Склад або вантаж</span></label>
+        <label><input type="radio" name="what" value="3"><span>Об’єкт у корпоративному спорі<small>контроль доступу й охорона майна за договором із власником</small></span></label>
+        <label><input type="radio" name="what" value="4"><span>Людину<small>особиста охорона</small></span></label>
+        <label><input type="radio" name="what" value="5"><span>Інше<small>обговоримо</small></span></label>
+      </fieldset>
+      <button class="btn" type="submit">Далі</button>
+      <p class="hint">Відповіді можна змінити на будь-якому кроці.</p>
+    </form>
+  </div>
+</section>
+</main>
+
+<footer class="ftr">
+  <div class="wrap">
+    <div class="cols">
+      <div><a class="logo" href="#"><img src="img/sv-horizontal-inverse.svg" width="268" height="20" alt="Штурмова варта"></a></div>
+      <div><h3>Напрями</h3><ul><li><a href="#obiekt" data-pick="1">Будмайданчики і техніка</a></li><li><a href="#obiekt" data-pick="2">Логістика і вантажі</a></li><li><a href="#obiekt" data-pick="3">Об’єкти в корпоративному спорі</a></li><li><a href="#obiekt" data-pick="4">Особиста охорона</a></li></ul></div>
+      <div><h3>Компанія</h3><ul><li><a href="#posty">Хто на постах</a></li><li><a href="#">Як ми працюємо</a></li><li><a href="#">Питання та відповіді</a></li><li><a href="#zaiavka">Залишити заявку</a></li><li class="soon">Кабінет клієнта – незабаром</li><li><a href="#">Політика конфіденційності</a></li></ul></div>
+      <div><h3>Контакти</h3><ul><li><a href="tel:+380675495710">+380 67 549 5710</a></li><li>Київ, <span class="todo">[уточнити: адреса]</span></li><li><span class="todo">[уточнити: e-mail]</span></li><li><span class="todo">[уточнити: месенджери]</span></li></ul></div>
+    </div>
+    <p class="bottom"><span class="todo">[уточнити: точна назва з ЄДР]</span><span>Код ЄДРПОУ <span class="todo">[уточнити]</span></span><span>Ліцензія № <span class="todo">[уточнити]</span></span><span>© 2026</span></p>
+  </div>
+</footer>
+<div class="concept-bar"><div class="wrap"><span>Концепція v7, варіант B «Оберіть свій об’єкт» – макет для порівняння, не сайт. Вибір напряму працює: натисніть вхід або вкладку.</span><a href="index.html">Усі варіанти</a></div></div>
+
+<script>
+// Простий перемикач напряму. У робочому сайті – ті самі дані з CMS; посилання з реклами: b.html#sklad
+const D = {
+  1:{slug:'budmaidanchyk', name:'Будмайданчики і техніка', form:'Будмайданчик або техніка',
+     key:'Техніка і матеріали на відкритій території – коли бригада вже пішла.',
+     items:['Контроль в’їзду і виїзду, облік транспорту','Нагляд за технікою і матеріалами','Обходи території вдень і вночі','Один пост на кілька майданчиків поруч <span class="todo">[уточнити, чи надаємо]</span>'],
+     cta:'Обговорити майданчик', site:true},
+  2:{slug:'sklad', name:'Логістика і цінні вантажі', form:'Склад або вантаж',
+     key:'Склад і вантаж – під контролем від воріт до відвантаження.',
+     items:['Пост на складі: в’їзд, вантажі, територія вдень і вночі','Контроль завантаження і відвантаження <span class="todo">[уточнити, чи надаємо]</span>','Супровід вантажу в дорозі <span class="todo">[уточнити, чи надаємо]</span>'],
+     cta:'Обговорити вантаж', img:'night-warehouse', alt:'Складська територія вночі: огорожа, рампи, охоронець із ліхтарем обходить периметр'},
+  3:{slug:'korporatyvnyi-spir', name:'Об’єкти в корпоративному спорі', form:'Об’єкт у корпоративному спорі',
+     key:'Охорона майна і контроль доступу на об’єкт – за договором із власником або користувачем, право якого підтверджене документами.',
+     items:['Пропускний режим за погодженим порядком. Поліції, державним органам і виконавцям не перешкоджаємо.','Охорона майна на території','До договору перевіряємо документи на право власності або користування об’єктом','Записуємо події в журнал поста і викликаємо поліцію <span class="todo">[уточнити]</span>'],
+     law:'Працюємо в межах Закону України «Про охоронну діяльність»: не вступаємо в силове протистояння, не беремо участі у виконанні судових рішень і не перешкоджаємо державним органам.',
+     cta:'Обговорити ситуацію', img:'night-office', pos:'0% 50%', alt:'Вхід до бізнес-центру вночі, гранітний фасад і порожній тротуар', legal:true},
+  4:{slug:'osobysta', name:'Особиста охорона', form:'Людина – особиста охорона',
+     key:'Для власників і керівників, їхніх родин і партнерів. Зустрічі, переговори, поїздки – на день, на поїздку або постійно.',
+     items:['Склад охорони і формат – після розмови.'],
+     cta:'Обговорити охорону', img:'night-kpp', pos:'0% 50%', alt:'Під’їзд до бізнес-центру ввечері, Київ',
+     todoPhoto:'[фото для особистої охорони – без облич клієнтів; поки кадр з КПП]'}
+};
+const panel=document.getElementById('panel');
+function render(n, scroll){
+  const d=D[n];
+  const photo = d.site
+    ? `<div class="ph ph-site cut"><img src="img/construction-sketch.svg" width="800" height="600" alt=""><p class="note"><b>[фото будмайданчика – згенерувати або отримати від клієнта]</b>Кадр: в’їзд на майданчик увечері, техніка за огорожею, без облич і логотипів.</p></div>`
+    : `<div class="ph cut${n==3?' sq':''}"><img src="img/${d.img}-1344.webp" srcset="img/${d.img}-672.webp 672w, img/${d.img}-1344.webp 1344w" sizes="(max-width:900px) 100vw, 58vw" width="1344" height="752" alt="${d.alt}" style="${d.pos?'object-position:'+d.pos+';':''}${n==3?'filter:brightness(1.3)':''}"><span class="ph-tag">${d.todoPhoto?'<span class="todo">'+d.todoPhoto+'</span>':'ілюстративне фото'}</span></div>`;
+  panel.innerHTML = photo + `<div class="txt">${d.legal?'<span class="legal">Після перевірки юриста</span>':''}<h3>${d.name}</h3><p class="key">${d.key}</p><ul>${d.items.map(i=>'<li><span>'+i+'</span></li>').join('')}</ul>${d.law?'<p class="law">'+d.law+'</p>':''}<a class="btn" href="#zaiavka">${d.cta}</a></div>`;
+  panel.classList.remove('swap'); void panel.offsetWidth; panel.classList.add('swap');
+  document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected', t.dataset.pick==n));
+  panel.setAttribute('aria-labelledby','t'+n);
+  const r=document.querySelector(`input[name=what][value="${n}"]`); if(r) r.checked=true;
+  document.getElementById('chosen').textContent=d.form;
+  history.replaceState(null,'','#'+d.slug);
+  if(scroll) document.getElementById('obiekt').scrollIntoView({behavior:'smooth'});
+}
+document.addEventListener('click',e=>{
+  const el=e.target.closest('[data-pick]'); if(!el) return;
+  const v=el.dataset.pick;
+  if(v==='all'){document.getElementById('obiekt').scrollIntoView({behavior:'smooth'});return;}
+  e.preventDefault(); render(+v, !el.classList.contains('tab'));
+});
+document.querySelectorAll('input[name=what]').forEach(r=>r.addEventListener('change',()=>{const d=D[r.value];document.getElementById('chosen').textContent=d?d.form:'Інше';}));
+const fromHash=Object.keys(D).find(k=>'#'+D[k].slug===location.hash);
+render(fromHash?+fromHash:1,false);
+if(!fromHash) history.replaceState(null,'',location.pathname);
+</script>
+</body>
+</html>

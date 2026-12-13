@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Штурмова варта – концепція v7, три варіанти</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans+Extra+Condensed:wght@700;800&family=Fira+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="base.css">
+<style>
+.top{padding:var(--s-6) 0 var(--s-5)}
+.top .logo img{height:20px;width:auto}
+.top h1{margin-top:var(--s-5);font-size:clamp(40px,1.4rem + 3vw,72px)}
+.top .lead{margin-top:var(--s-3);font-size:var(--fs-lead);max-width:62ch}
+.common{margin-top:var(--s-5);display:grid;grid-template-columns:repeat(4,1fr);gap:var(--s-4)}
+.common li{border-top:1.5px solid var(--c-graphite);padding-top:var(--s-2);font-size:15px}
+.common b{display:block;font:700 19px/1.2 var(--f-head);margin-bottom:4px}
+.var{padding:var(--s-6) 0;border-top:1px solid var(--c-concrete)}
+.var .wrap{display:grid;grid-template-columns:repeat(12,1fr);gap:var(--s-4)}
+.var .info{grid-column:1/5}
+.var .info .label{color:var(--c-steel)}
+.var h2{margin-top:var(--s-2)}
+.var .idea{margin-top:var(--s-3);font-size:var(--fs-lead);line-height:1.45}
+.var dl{margin:var(--s-4) 0 0}
+.var dt{font:600 var(--fs-label)/1.3 var(--f-text);letter-spacing:.14em;text-transform:uppercase;color:var(--c-steel);margin-top:var(--s-3)}
+.var dd{margin:4px 0 0;font-size:16px}
+.var .btn{margin-top:var(--s-4)}
+.thumbs{grid-column:6/13;display:grid;grid-template-columns:3fr 1fr;gap:var(--s-3);align-items:start}
+.thumbs figure{margin:0}
+.thumbs img{width:100%;height:auto;border:1px solid var(--c-concrete);background:var(--c-white)}
+.thumbs figcaption{font-size:14px;color:var(--c-steel);margin-top:6px}
+.thumbs .full{grid-column:1/-1;display:grid;grid-template-columns:3fr 1fr;gap:var(--s-3)}
+.thumbs .full figure{max-height:520px;overflow:hidden;position:relative}
+.thumbs .full figure::after{content:"";position:absolute;left:0;right:0;bottom:0;height:64px;background:linear-gradient(0deg,var(--c-paper),rgba(243,241,236,0))}
+.cmp{padding:var(--s-6) 0;border-top:1px solid var(--c-concrete)}
+.cmp table{width:100%;border-collapse:collapse;margin-top:var(--s-4);font-size:15px}
+.cmp th,.cmp td{text-align:left;vertical-align:top;padding:12px 12px 12px 0;border-bottom:1px solid var(--c-concrete)}
+.cmp th{font:600 var(--fs-label)/1.3 var(--f-text);letter-spacing:.14em;text-transform:uppercase;color:var(--c-steel)}
+.cmp td:first-child{font-weight:600;width:22%}
+.tbl{overflow-x:auto}
+.agree{padding:var(--section-y) 0}
+.agree ol{margin:var(--s-5) 0 0;padding:0;list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:var(--s-5) var(--s-6);counter-reset:q}
+.agree li.q{counter-increment:q}
+.agree h3{font-size:24px}
+.agree h3::before{content:counter(q) ". ";color:var(--c-signal)}
+.agree .why{margin-top:6px;font-size:15px;color:var(--c-steel-light)}
+.agree ul{margin-top:var(--s-3);display:grid;gap:6px}
+.agree ul li{padding:10px 14px;border:1.5px solid var(--c-night-line);font-size:16px;line-height:1.35}
+.agree ul li:first-child{border-color:var(--c-paper)}
+.agree ul li:first-child::after{content:" – рекомендовано";color:var(--c-steel-light)}
+.agree .other{border-style:dashed!important;color:var(--c-steel-light)}
+.agree .other::after{content:none!important}
+.left{padding:var(--s-6) 0 var(--s-7)}
+.left ul{margin-top:var(--s-3);columns:2;column-gap:var(--s-6)}
+.left li{break-inside:avoid;padding:6px 0;font-size:15px;border-bottom:1px solid var(--c-concrete)}
+@media (max-width:900px){
+  .common{grid-template-columns:1fr 1fr}
+  .var .wrap{grid-template-columns:1fr}.var .info,.thumbs{grid-column:1/-1}
+  .agree ol{grid-template-columns:1fr}
+  .left ul{columns:1}
+}
+@media (max-width:560px){.common{grid-template-columns:1fr}.thumbs,.thumbs .full{grid-template-columns:2fr 1fr;gap:8px}.thumbs .full figure{max-height:360px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <img class="logo" src="img/sv-horizontal-color.svg" width="268" height="20" alt="Штурмова варта" style="height:20px;width:auto">
+    <h1>Три варіанти сайту</h1>
+    <p class="lead">Концепція v7. Однаковий бренд і тексти – різні ідеї та будова сторінки. Оберіть напрям, з якого робимо повний макет.</p>
+    <ul class="common">
+      <li><b>Брендбук без змін</b>Токени з tokens.css, логотип як є, Fira Sans, один сигнальний колір, скіс 45°.</li>
+      <li><b>Тексти – site-copy-v3</b>Підзаголовок погоджено: «Будмайданчики і техніка, склади й вантажі. Фізична охорона в Києві.»</li>
+      <li><b>Юридичні формули</b>Напрям «Об’єкти в корпоративному спорі» – з правками юриста. На першому екрані його немає.</li>
+      <li><b>Фото – наявні</b>Ілюстративні, з підписом. Будмайданчика немає – на його місці схема-заглушка.</li>
+    </ul>
+  </div>
+</header>
+
+<main>
+<section class="var" aria-labelledby="va">
+  <div class="wrap">
+    <div class="info">
+      <span class="label">Варіант A</span>
+      <h2 id="va">«Досьє»</h2>
+      <p class="idea">Тиха редакційна подача: обкладинка-фото на весь екран, далі кожен напрям – окремий розворот з великим кадром і короткими тезами.</p>
+      <dl>
+        <dt>Будова</dt><dd>Обкладинка – три розвороти напрямів – рядок «Особиста охорона» – «Хто на постах» з фото – заявка з великим номером телефону.</dd>
+        <dt>Кому підходить краще</dt><dd>Власнику, який приходить за рекомендацією і хоче переконатися, що компанія серйозна. Найкраще тримає «преміум, дорого і стримано».</dd>
+        <dt>Деталь, якої немає в конкурентів</dt><dd>Сторінка читається як папка об’єктів: великий кадр, мало слів, багато повітря – без каталогу послуг і «переваг».</dd>
+        <dt>Слабке місце</dt><dd>Тримається на фото: без реальних знімків об’єктів розвороти слабшають.</dd>
+      </dl>
+      <a class="btn" href="a.html">Відкрити варіант A</a>
+    </div>
+    <div class="thumbs">
+      <figure><a href="a.html"><img src="shots/a-1440.jpg" width="1440" height="900" alt="Варіант A, перший екран на десктопі" loading="lazy"></a><figcaption>Перший екран, 1440 px</figcaption></figure>
+      <figure><a href="a.html"><img src="shots/a-360.jpg" width="360" height="740" alt="Варіант A, перший екран на телефоні" loading="lazy"></a><figcaption>360 px</figcaption></figure>
+      <div class="full">
+        <figure><img src="shots/a-1440-full.jpg" alt="Варіант A, вся сторінка на десктопі" loading="lazy"><figcaption class="sr">Вся сторінка, 1440 px</figcaption></figure>
+        <figure><img src="shots/a-360-full.jpg" alt="Варіант A, вся сторінка на телефоні" loading="lazy"></figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="var" aria-labelledby="vb">
+  <div class="wrap">
+    <div class="info">
+      <span class="label">Варіант B</span>
+      <h2 id="vb">«Оберіть свій об’єкт»</h2>
+      <p class="idea">Перший екран – вибір: будмайданчик, склад або інший об’єкт. Нижче сторінка показує саме вибраний напрям і готує заявку під нього.</p>
+      <dl>
+        <dt>Будова</dt><dd>Заголовок і три входи – перемикач напрямів (4 вкладки разом з особистою охороною) – «Хто на постах» – заявка з уже вибраним варіантом.</dd>
+        <dt>Кому підходить краще</dt><dd>Трафіку з реклами і пошуку за конкретним запитом («охорона будмайданчика», «охорона складу»): посилання на кшталт b.html#sklad одразу відкриває потрібний напрям.</dd>
+        <dt>Деталь, якої немає в конкурентів</dt><dd>Сайт питає «що охороняємо?» до того, як щось розповідати, – як черговий на прохідній, і заявка вже знає відповідь.</dd>
+        <dt>Слабке місце</dt><dd>Інтерактив: трохи більше розробки, і людина бачить лише один напрям, поки сама не перемкне.</dd>
+      </dl>
+      <a class="btn" href="b.html">Відкрити варіант B</a>
+    </div>
+    <div class="thumbs">
+      <figure><a href="b.html"><img src="shots/b-1440.jpg" width="1440" height="900" alt="Варіант B, перший екран на десктопі" loading="lazy"></a><figcaption>Перший екран, 1440 px</figcaption></figure>
+      <figure><a href="b.html"><img src="shots/b-360.jpg" width="360" height="740" alt="Варіант B, перший екран на телефоні" loading="lazy"></a><figcaption>360 px</figcaption></figure>
+      <figure style="grid-column:1/-1"><a href="b.html#korporatyvnyi-spir"><img src="shots/b-1440-vybir.jpg" width="1440" height="900" alt="Варіант B, перемикач напрямів з вибраним третім напрямом" loading="lazy"></a><figcaption>Під першим екраном: вибрано «Об’єкти в корпоративному спорі»</figcaption></figure>
+      <div class="full">
+        <figure><img src="shots/b-1440-full.jpg" alt="Варіант B, вся сторінка на десктопі" loading="lazy"></figure>
+        <figure><img src="shots/b-360-full.jpg" alt="Варіант B, вся сторінка на телефоні" loading="lazy"></figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="var" aria-labelledby="vc">
+  <div class="wrap">
+    <div class="info">
+      <span class="label">Варіант C</span>
+      <h2 id="vc">«Як ми заходимо на об’єкт»</h2>
+      <p class="idea">Подача через порядок і контроль: від першого дзвінка до поста на об’єкті – чотири кроки з копірайту, кожен з наочним доказом.</p>
+      <dl>
+        <dt>Будова</dt><dd>Перший екран з «шеренгою» кроків – Розмова, Рішення, Договір, Старт (бічний список стежить за прокруткою) – «Хто на постах» – напрями таблицею-специфікацією – заявка з чотирма кроками майстра.</dd>
+        <dt>Кому підходить краще</dt><dd>Забудовникам, логістам, адміністраторам об’єктів, які порівнюють кілька охоронних компаній і хочуть зрозуміти, як усе буде відбуватися.</dd>
+        <dt>Деталь, якої немає в конкурентів</dt><dd>Фірмові стійки знака стають шкалою процесу: на останній, «Старт», вмикається сигнальний квадрат – пост на місці.</dd>
+        <dt>Слабке місце</dt><dd>Найдовша сторінка; кроки 2 і 4 сильнішають лише після відповідей анкети (огляд, строк старту).</dd>
+      </dl>
+      <a class="btn" href="c.html">Відкрити варіант C</a>
+    </div>
+    <div class="thumbs">
+      <figure><a href="c.html"><img src="shots/c-1440.jpg" width="1440" height="900" alt="Варіант C, перший екран на десктопі" loading="lazy"></a><figcaption>Перший екран, 1440 px</figcaption></figure>
+      <figure><a href="c.html"><img src="shots/c-360.jpg" width="360" height="740" alt="Варіант C, перший екран на телефоні" loading="lazy"></a><figcaption>360 px</figcaption></figure>
+      <div class="full">
+        <figure><img src="shots/c-1440-full.jpg" alt="Варіант C, вся сторінка на десктопі" loading="lazy"></figure>
+        <figure><img src="shots/c-360-full.jpg" alt="Варіант C, вся сторінка на телефоні" loading="lazy"></figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="cmp" aria-labelledby="cmp-h">
+  <div class="wrap">
+    <h2 id="cmp-h">Коротко поруч</h2>
+    <div class="tbl"><table>
+      <thead><tr><th></th><th>A «Досьє»</th><th>B «Оберіть свій об’єкт»</th><th>C «Як ми заходимо»</th></tr></thead>
+      <tbody>
+        <tr><td>Перший екран</td><td>Фото на весь екран, заголовок поверх</td><td>Заголовок і три входи-вибори</td><td>Заголовок, шкала кроків, вертикальне фото</td></tr>
+        <tr><td>Напрями</td><td>Три великі розвороти</td><td>Перемикач, видно один напрям</td><td>Таблиця-специфікація</td></tr>
+        <tr><td>Тон</td><td>Найтихіший, найбільше повітря</td><td>Діловий, «до справи»</td><td>Технічний, «покажіть порядок»</td></tr>
+        <tr><td>Залежність від фото</td><td>Висока</td><td>Середня</td><td>Низька</td></tr>
+        <tr><td>Розробка</td><td>Найпростіша</td><td>Перемикач і посилання з реклами</td><td>Бічний список кроків</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="agree dark" aria-labelledby="ag-h">
+  <div class="wrap">
+    <h2 id="ag-h">Що погодити</h2>
+    <ol>
+      <li class="q"><h3>Напрям для повного макета</h3>
+        <p class="why">A найточніше тримає «преміум, дорого і стримано» і найпростіший у розробці; блок кроків з C додає те, чого в A немає, – порядок роботи.</p>
+        <ul><li>A «Досьє» з блоком «Як ми працюємо» з варіанта C</li><li>A «Досьє» як є</li><li>B «Оберіть свій об’єкт»</li><li>C «Як ми заходимо на об’єкт»</li><li class="other">Інше – напишіть своє</li></ul></li>
+      <li class="q"><h3>Фото будмайданчика</h3>
+        <p class="why">Зараз на місці фото – схема-заглушка. Генерація витрачає кредити, тому лише з вашого дозволу.</p>
+        <ul><li>Згенерувати 1–2 нічні кадри в стилі наявних фото (в’їзд, техніка за огорожею, без облич) – назвіть ліміт кредитів</li><li>Попросити реальне фото в клієнта</li><li>Взяти наявне денне фото з concept-diia-2 (03-construction.jpg) – не збігається зі стилем ночі</li><li>Лишити схему до зйомки</li></ul></li>
+      <li class="q"><h3>Згенеровані кадри з охоронцем зі спини</h3>
+        <p class="why">Брендбук дозволяє людину зі спини або в профіль, але згенеровані люди не можуть видаватися за команду.</p>
+        <ul><li>Лишити з підписом «ілюстративне фото» до зйомки на об’єктах</li><li>Лишити лише кадри без людей (територія, фасади)</li><li>Одразу планувати зйомку 1–2 реальних об’єктів</li></ul></li>
+      <li class="q"><h3>Перевірка документів на об’єкт у загальних кроках</h3>
+        <p class="why">Юрист пропонує згадати перевірку документів не лише в напрямі 3, а й у «Як ми працюємо»: це вимога ліцензійних умов для всіх договорів.</p>
+        <ul><li>Додати в крок «Договір»: «До договору перевіряємо документи на право власності або користування об’єктом.»</li><li>Лишити лише в напрямі «Об’єкти в корпоративному спорі»</li><li>Вирішити після відповіді клієнта</li></ul></li>
+      <li class="q"><h3>Де показати особисту охорону</h3>
+        <p class="why">Це другий напрям, але не головний.</p>
+        <ul><li>Окремий тихий рядок під трьома напрямами (як у A і C)</li><li>Четвертою вкладкою в перемикачі (як у B)</li><li>Окремим блоком з фото</li></ul></li>
+      <li class="q"><h3>Тези «Відбір» і «Звіт про зміну»</h3>
+        <p class="why">У C вони показані пунктиром як місце на майбутнє, в A і B їх немає.</p>
+        <ul><li>Додати питання в анкету і вивести тези після відповіді клієнта</li><li>Не виводити зовсім</li><li>Показувати місце пунктиром лише в макеті</li></ul></li>
+    </ol>
+  </div>
+</section>
+
+<section class="left" aria-labelledby="left-h">
+  <div class="wrap">
+    <h2 id="left-h">Що лишилось [уточнити]</h2>
+    <ul>
+      <li>Фото будмайданчика і реальні фото об’єктів</li>
+      <li>Номер ліцензії (підвал: «Ліцензія № [уточнити]»), назва з ЄДР, код ЄДРПОУ</li>
+      <li>Адреса, e-mail, месенджери, графік телефонної лінії</li>
+      <li>За скільки менеджер передзвонює після заявки</li>
+      <li>Чи надають: один пост на кілька майданчиків, контроль відвантаження, супровід вантажу</li>
+      <li>Як діють охоронці на спірному об’єкті (журнал поста, виклик поліції)</li>
+      <li>Чи виїжджає менеджер на огляд; строк старту поста після договору</li>
+      <li>Відбір охоронців і формат звіту про зміну</li>
+      <li>Увесь напрям «Об’єкти в корпоративному спорі» – після перевірки юриста-людини</li>
+      <li>Фото для особистої охорони (без облич клієнтів)</li>
+    </ul>
+  </div>
+</section>
+</main>
+<footer class="ftr" style="padding:var(--s-5) 0">
+  <div class="wrap"><p style="color:var(--c-steel-light);font-size:15px">Концепція v7 – макети для порівняння, не сайт. Тексти – copy/site-copy-v3.md з правками legal/site-copy-v3-review.md. Нічого не опубліковано.</p></div>
+</footer>
+</body>
+</html>
