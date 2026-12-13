@@ -31,9 +31,6 @@
 .thumbs figure{margin:0}
 .thumbs img{width:100%;height:auto;border:1px solid var(--c-concrete);background:var(--c-white)}
 .thumbs figcaption{font-size:14px;color:var(--c-steel);margin-top:6px}
-.thumbs .full{grid-column:1/-1;display:grid;grid-template-columns:3fr 1fr;gap:var(--s-3)}
-.thumbs .full figure{max-height:520px;overflow:hidden;position:relative}
-.thumbs .full figure::after{content:"";position:absolute;left:0;right:0;bottom:0;height:64px;background:linear-gradient(0deg,var(--c-paper),rgba(243,241,236,0))}
 .cmp{padding:var(--s-6) 0;border-top:1px solid var(--c-concrete)}
 .cmp table{width:100%;border-collapse:collapse;margin-top:var(--s-4);font-size:15px}
 .cmp th,.cmp td{text-align:left;vertical-align:top;padding:12px 12px 12px 0;border-bottom:1px solid var(--c-concrete)}
@@ -61,8 +58,7 @@
   .agree ol{grid-template-columns:1fr}
   .left ul{columns:1}
 }
-@media (max-width:560px){.common{grid-template-columns:1fr}.thumbs,.thumbs .full{grid-template-columns:2fr 1fr;gap:8px}.thumbs .full figure{max-height:360px}}
-</style>
+@media (max-width:560px){.common{grid-template-columns:1fr}.thumbs,</style>
 </head>
 <body>
 <header class="top">
@@ -97,10 +93,6 @@
     <div class="thumbs">
       <figure><a href="a.html"><img src="shots/a-1440.jpg" width="1440" height="900" alt="Варіант A, перший екран на десктопі" loading="lazy"></a><figcaption>Перший екран, 1440 px</figcaption></figure>
       <figure><a href="a.html"><img src="shots/a-360.jpg" width="360" height="740" alt="Варіант A, перший екран на телефоні" loading="lazy"></a><figcaption>360 px</figcaption></figure>
-      <div class="full">
-        <figure><img src="shots/a-1440-full.jpg" alt="Варіант A, вся сторінка на десктопі" loading="lazy"><figcaption class="sr">Вся сторінка, 1440 px</figcaption></figure>
-        <figure><img src="shots/a-360-full.jpg" alt="Варіант A, вся сторінка на телефоні" loading="lazy"></figure>
-      </div>
     </div>
   </div>
 </section>
@@ -123,10 +115,6 @@
       <figure><a href="b.html"><img src="shots/b-1440.jpg" width="1440" height="900" alt="Варіант B, перший екран на десктопі" loading="lazy"></a><figcaption>Перший екран, 1440 px</figcaption></figure>
       <figure><a href="b.html"><img src="shots/b-360.jpg" width="360" height="740" alt="Варіант B, перший екран на телефоні" loading="lazy"></a><figcaption>360 px</figcaption></figure>
       <figure style="grid-column:1/-1"><a href="b.html#korporatyvnyi-spir"><img src="shots/b-1440-vybir.jpg" width="1440" height="900" alt="Варіант B, перемикач напрямів з вибраним третім напрямом" loading="lazy"></a><figcaption>Під першим екраном: вибрано «Об’єкти в корпоративному спорі»</figcaption></figure>
-      <div class="full">
-        <figure><img src="shots/b-1440-full.jpg" alt="Варіант B, вся сторінка на десктопі" loading="lazy"></figure>
-        <figure><img src="shots/b-360-full.jpg" alt="Варіант B, вся сторінка на телефоні" loading="lazy"></figure>
-      </div>
     </div>
   </div>
 </section>
@@ -148,10 +136,6 @@
     <div class="thumbs">
       <figure><a href="c.html"><img src="shots/c-1440.jpg" width="1440" height="900" alt="Варіант C, перший екран на десктопі" loading="lazy"></a><figcaption>Перший екран, 1440 px</figcaption></figure>
       <figure><a href="c.html"><img src="shots/c-360.jpg" width="360" height="740" alt="Варіант C, перший екран на телефоні" loading="lazy"></a><figcaption>360 px</figcaption></figure>
-      <div class="full">
-        <figure><img src="shots/c-1440-full.jpg" alt="Варіант C, вся сторінка на десктопі" loading="lazy"></figure>
-        <figure><img src="shots/c-360-full.jpg" alt="Варіант C, вся сторінка на телефоні" loading="lazy"></figure>
-      </div>
     </div>
   </div>
 </section>
@@ -182,16 +166,16 @@
       <li class="q"><h3>Фото будмайданчика</h3>
         <p class="why">Зараз на місці фото – схема-заглушка. Генерація витрачає кредити, тому лише з вашого дозволу.</p>
         <ul><li>Згенерувати 1–2 нічні кадри в стилі наявних фото (в’їзд, техніка за огорожею, без облич) – назвіть ліміт кредитів</li><li>Попросити реальне фото в клієнта</li><li>Взяти наявне денне фото з concept-diia-2 (03-construction.jpg) – не збігається зі стилем ночі</li><li>Лишити схему до зйомки</li></ul></li>
-      <li class="q"><h3>Згенеровані кадри з охоронцем зі спини</h3>
+      <li class="q"><h3>Згенеровані кадри з&nbsp;охоронцем зі спини</h3>
         <p class="why">Брендбук дозволяє людину зі спини або в профіль, але згенеровані люди не можуть видаватися за команду.</p>
         <ul><li>Лишити з підписом «ілюстративне фото» до зйомки на об’єктах</li><li>Лишити лише кадри без людей (територія, фасади)</li><li>Одразу планувати зйомку 1–2 реальних об’єктів</li></ul></li>
-      <li class="q"><h3>Перевірка документів на об’єкт у загальних кроках</h3>
+      <li class="q"><h3>Перевірка документів на об’єкт у&nbsp;загальних кроках</h3>
         <p class="why">Юрист пропонує згадати перевірку документів не лише в напрямі 3, а й у «Як ми працюємо»: це вимога ліцензійних умов для всіх договорів.</p>
         <ul><li>Додати в крок «Договір»: «До договору перевіряємо документи на право власності або користування об’єктом.»</li><li>Лишити лише в напрямі «Об’єкти в корпоративному спорі»</li><li>Вирішити після відповіді клієнта</li></ul></li>
       <li class="q"><h3>Де показати особисту охорону</h3>
         <p class="why">Це другий напрям, але не головний.</p>
         <ul><li>Окремий тихий рядок під трьома напрямами (як у A і C)</li><li>Четвертою вкладкою в перемикачі (як у B)</li><li>Окремим блоком з фото</li></ul></li>
-      <li class="q"><h3>Тези «Відбір» і «Звіт про зміну»</h3>
+      <li class="q"><h3>Тези «Відбір» і&nbsp;«Звіт про зміну»</h3>
         <p class="why">У C вони показані пунктиром як місце на майбутнє, в A і B їх немає.</p>
         <ul><li>Додати питання в анкету і вивести тези після відповіді клієнта</li><li>Не виводити зовсім</li><li>Показувати місце пунктиром лише в макеті</li></ul></li>
     </ol>

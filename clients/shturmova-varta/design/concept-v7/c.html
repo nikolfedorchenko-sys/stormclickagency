@@ -51,7 +51,7 @@
 .step .v.call{background:var(--c-graphite);color:var(--c-paper);flex-direction:column;align-items:flex-start;justify-content:flex-end}
 .step .v.call a.ph-num{font:800 clamp(30px,1.2rem + 1.4vw,40px)/1 var(--f-head);text-decoration:none;font-variant-numeric:tabular-nums}
 .step .v.call .btn{margin-top:var(--s-3)}
-.plan{width:100%;height:auto}
+.plan{width:100%;max-width:360px;height:auto}
 .plan text{font:600 13px var(--f-text);letter-spacing:.08em;fill:var(--c-graphite)}
 .plan .cap{font-weight:400;letter-spacing:0;fill:var(--c-steel)}
 .doc{width:100%;max-width:280px;background:var(--c-white);padding:var(--s-4);clip-path:var(--clip-cut)}
@@ -131,6 +131,7 @@
   .lead form{padding:var(--s-4) var(--s-3);margin-top:var(--s-5)}
   .wiz{grid-template-columns:1fr 1fr}
 }
+@media (max-width:560px){.proc .nav{display:none}}
 </style>
 </head>
 <body>
@@ -149,7 +150,7 @@
 <section class="hero">
   <div class="wrap">
     <div class="l">
-      <h1>Охорона з бойовим досвідом</h1>
+      <h1>Охорона з&nbsp;бойовим досвідом</h1>
       <p class="sub">Будмайданчики і техніка, склади й вантажі. Фізична охорона в Києві.</p>
       <div class="acts">
         <a class="btn" href="#zaiavka">Обговорити об’єкт</a>
@@ -212,7 +213,7 @@
             <rect x="215" y="60" width="60" height="40" fill="none" stroke="#5F646C" stroke-width="2" stroke-dasharray="4 4"/>
             <path d="M40 40H280V190H40Z" fill="none" stroke="#16181C" stroke-width="1.5" stroke-dasharray="2 6"/>
             <rect x="196" y="186" width="16" height="16" fill="#FF5B1F"/>
-            <text x="218" y="199">ПОСТ</text>
+            <text x="218" y="181">ПОСТ</text>
             <text x="40" y="34" class="cap" style="font-size:12px">маршрут обходу</text>
             <text x="20" y="246" class="cap">Схема – приклад, не реальний об’єкт</text>
           </svg>
@@ -261,7 +262,7 @@
       <li class="later"><b>Відбір.</b><span class="todo">[уточнити: що проходить охоронець перед виходом на пост, анкета 6.4]</span></li>
       <li class="later"><b>Звіт про зміну.</b><span class="todo">[уточнити: формат і частота, анкета 6.7]</span></li>
     </ul>
-    <p class="later-cap">Пунктирні тези – після відповідей анкети, на сайт поки не виводимо.</p>
+    <p class="later-cap"><span class="todo">[макет: пунктирні тези – після відповідей анкети, на сайт поки не виводимо]</span></p>
   </div>
 </section>
 
@@ -273,7 +274,7 @@
     </div>
     <article class="row">
       <div class="ph ph-site"><img src="img/construction-sketch.svg" width="800" height="600" alt=""><p class="note"><b>[фото будмайданчика – згенерувати або отримати від клієнта]</b></p></div>
-      <div class="nm"><h3>Будмайданчики і техніка</h3><p class="key">Техніка і матеріали на відкритій території – коли бригада вже пішла.</p></div>
+      <div class="nm"><h3>Будмайданчики і&nbsp;техніка</h3><p class="key">Техніка і матеріали на відкритій території – коли бригада вже пішла.</p></div>
       <div class="it">
         <ul><li>Контроль в’їзду і виїзду, облік транспорту</li><li>Нагляд за технікою і матеріалами</li><li>Обходи території вдень і вночі</li><li>Один пост на кілька майданчиків поруч <span class="todo">[уточнити, чи надаємо]</span></li></ul>
         <a class="btn-ghost" href="#zaiavka">Обговорити майданчик</a>
@@ -281,7 +282,7 @@
     </article>
     <article class="row">
       <div class="ph"><img src="img/night-warehouse-672.webp" width="672" height="376" loading="lazy" alt="Складська територія вночі, охоронець із ліхтарем обходить периметр"><span class="ph-tag">ілюстративне фото</span></div>
-      <div class="nm"><h3>Логістика і цінні вантажі</h3><p class="key">Склад і вантаж – під контролем від воріт до відвантаження.</p></div>
+      <div class="nm"><h3>Логістика і&nbsp;цінні вантажі</h3><p class="key">Склад і вантаж – під контролем від воріт до відвантаження.</p></div>
       <div class="it">
         <ul><li>Пост на складі: в’їзд, вантажі, територія вдень і вночі</li><li>Контроль завантаження і відвантаження <span class="todo">[уточнити, чи надаємо]</span></li><li>Супровід вантажу в дорозі <span class="todo">[уточнити, чи надаємо]</span></li></ul>
         <a class="btn-ghost" href="#zaiavka">Обговорити вантаж</a>
@@ -289,7 +290,7 @@
     </article>
     <article class="row">
       <div class="ph office"><img src="img/night-office-672.webp" width="672" height="376" loading="lazy" alt="Вхід до бізнес-центру вночі, гранітний фасад"><span class="ph-tag">ілюстративне фото</span></div>
-      <div class="nm"><span class="legal">Після перевірки юриста</span><h3>Об’єкти в корпоративному спорі</h3><p class="key">Охорона майна і контроль доступу на об’єкт – за договором із власником або користувачем, право якого підтверджене документами.</p></div>
+      <div class="nm"><span class="legal">Після перевірки юриста</span><h3>Об’єкти в&nbsp;корпоративному спорі</h3><p class="key">Охорона майна і контроль доступу на об’єкт – за договором із власником або користувачем, право якого підтверджене документами.</p></div>
       <div class="it">
         <ul><li>Пропускний режим за погодженим порядком. Поліції, державним органам і виконавцям не перешкоджаємо.</li><li>Охорона майна на території</li><li>До договору перевіряємо документи на право власності або користування об’єктом</li><li>Записуємо події в журнал поста і викликаємо поліцію <span class="todo">[уточнити]</span></li></ul>
         <p class="law">Працюємо в межах Закону України «Про охоронну діяльність»: не вступаємо в силове протистояння, не беремо участі у виконанні судових рішень і не перешкоджаємо державним органам.</p>
