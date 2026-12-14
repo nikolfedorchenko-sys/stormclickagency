@@ -1,5 +1,3 @@
-# Домен-заглушка – [уточнити домен]; замінити: python3 tools/set-domain.py https://ваш-домен.ua
+# Сайт тимчасово закрито від індексації (до отримання ліцензії клієнтом).
 User-agent: *
-Allow: /
-
-Sitemap: https://shturmova-varta.example/sitemap.xml
+Disallow: /
