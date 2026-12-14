@@ -1,0 +1,10 @@
+#!/usr/bin/env python3
+"""favicon.ico (16/32/48) з PNG, які зробив make-icons-og.cjs. Потрібен Pillow. Запуск із теки site-v7/."""
+from pathlib import Path
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parent.parent
+big = Image.open(ROOT / "icons" / "favicon-48.png").convert("RGBA")
+imgs = [Image.open(ROOT / "icons" / f"favicon-{s}.png").convert("RGBA") for s in (16, 32)]
+big.save(ROOT / "favicon.ico", format="ICO", sizes=[(16, 16), (32, 32), (48, 48)], append_images=imgs)
+print("favicon.ico")

@@ -1,0 +1,15 @@
+{
+  "name": "Штурмова варта – охорона з бойовим досвідом",
+  "short_name": "Штурмова варта",
+  "lang": "uk",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#16181C",
+  "theme_color": "#16181C",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
