@@ -67,8 +67,10 @@ button,input,select,textarea{font:inherit;color:inherit}
 /* Заглушка будмайданчика: пунктирна рамка з власним скосом (рецензія v7 – раніше діагональ рамки обрізалась) */
 .ph-site .note{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:12px 14px;background:rgba(22,24,28,.86);color:var(--c-paper);font-size:15px;line-height:1.35}
 .ph-site .note b{display:block;color:var(--c-todo-dark);font-weight:600}
-.ph-site::before{content:"";position:absolute;inset:10px;z-index:1;border:1.5px dashed rgba(243,241,236,.4);pointer-events:none;clip-path:var(--clip-cut-lg)}
-.ph-site::after{content:"";position:absolute;z-index:1;top:10px;left:calc(100% - 10px - var(--cut-lg));width:calc(var(--cut-lg) * 1.4142);border-top:1.5px dashed rgba(243,241,236,.4);transform:rotate(45deg);transform-origin:0 0;pointer-events:none}
+.ph-site .pic{position:absolute;inset:0}
+.ph-site .pic img{width:100%;height:100%;object-fit:cover}
+.ph-site .pic::before{content:"";position:absolute;inset:10px;z-index:1;border:1.5px dashed rgba(243,241,236,.4);pointer-events:none;clip-path:var(--clip-cut-lg)}
+.ph-site .pic::after{content:"";position:absolute;z-index:1;top:10px;left:calc(100% - 10px - var(--cut-lg));width:calc(var(--cut-lg) * 1.4142);border-top:1.5px dashed rgba(243,241,236,.4);transform:rotate(45deg);transform-origin:0 0;pointer-events:none}
 
 /* ---------- Шапка ---------- */
 .hdr{position:absolute;left:0;right:0;top:0;z-index:20;color:var(--c-paper)}
@@ -79,7 +81,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .hdr nav a{text-decoration:none;font-weight:500;font-size:16px}
 .hdr nav a:hover{text-decoration:underline;text-underline-offset:6px;text-decoration-color:var(--c-signal)}
 .hdr .tel{font-weight:600;text-decoration:none;white-space:nowrap;font-variant-numeric:tabular-nums}
-.hdr .btn{min-height:44px;padding:10px 18px;font-size:15px}
+.hdr .btn{min-height:44px;padding:10px 18px;font-size:17px}
 .icon{display:none;width:44px;height:44px;align-items:center;justify-content:center;border:1.5px solid currentColor;background:transparent;color:inherit;text-decoration:none;cursor:pointer;padding:0}
 .icon svg{width:20px;height:20px}
 @media (max-width:1180px){
@@ -157,6 +159,12 @@ button,input,select,textarea{font:inherit;color:inherit}
 .spread .go{margin-top:var(--s-4)}
 .spread .legal{margin-bottom:var(--s-3)}
 .spread-end{padding-bottom:var(--section-y)}
+@media (min-width:1101px){.spread-end .grid{align-items:start}}
+@media (min-width:901px) and (max-width:1100px){
+  .spread .ph{grid-column:1/8}.spread .txt{grid-column:8/13}
+  .spread.rev .ph{grid-column:6/13}.spread.rev .txt{grid-column:1/6}
+  .spread h3{font-size:clamp(32px,.6rem + 2.6vw,40px)}
+}
 
 /* ---------- 3. Особиста охорона ---------- */
 .pers{padding:var(--section-y) 0}
@@ -185,40 +193,33 @@ button,input,select,textarea{font:inherit;color:inherit}
 .step p{margin-top:var(--s-2);font-size:16px}
 .step .todo{display:block;margin-top:var(--s-2);font-size:15px;line-height:1.4}
 .step .v{margin-top:auto;padding-top:var(--s-4)}
-.step .v > div{aspect-ratio:4/3;clip-path:var(--clip-cut);display:flex;align-items:center;justify-content:center;padding:var(--s-3);background:var(--c-paper)}
-.v-call{background:var(--c-graphite)!important;color:var(--c-paper);flex-direction:column;align-items:flex-start!important;justify-content:flex-end!important}
-.v-call .label{color:var(--c-steel-light);margin:0}
-.v-call a{margin-top:6px;font:800 clamp(24px,1rem + .9vw,32px)/1 var(--f-head);text-decoration:none;font-variant-numeric:tabular-nums;white-space:nowrap}
-.v-call a:hover{text-decoration:underline;text-decoration-color:var(--c-signal)}
+.step .v > div{aspect-ratio:4/3;clip-path:var(--clip-cut);display:flex;align-items:center;justify-content:center;padding:12px;background:var(--c-paper);overflow:hidden}
+.step .v-cap{min-height:2.7em;margin-top:var(--s-2);font-size:var(--fs-label);line-height:1.35;color:var(--c-steel)}
+.route{align-items:stretch}
 .plan{width:100%;height:auto;max-height:100%}
 .plan .ln{fill:none;stroke:var(--c-steel);stroke-width:2}
 .plan .bld{fill:var(--c-steel)}
 .plan .gate{fill:var(--c-concrete)}
 .plan .route-ln{fill:none;stroke:var(--c-graphite);stroke-width:1.5;stroke-dasharray:2 6}
 .plan .post{fill:var(--c-signal)}
-.plan text{font:600 13px var(--f-text);letter-spacing:.08em;fill:var(--c-graphite)}
-.plan .cap{font-weight:400;letter-spacing:0;fill:var(--c-steel);font-size:13px}
-.doc{width:78%;background:var(--c-white);padding:var(--s-3);clip-path:var(--clip-cut)}
-.doc .label{color:var(--c-steel);margin:0}
-.doc dl{margin:var(--s-2) 0 0}
-.doc dt{font:700 17px/1.2 var(--f-head);margin-top:10px}
-.doc dd{margin:6px 0 0;height:8px;border-bottom:1.5px solid var(--c-concrete)}
-.doc dd + dd{width:66%}
-.v-start{background:var(--c-graphite)!important;flex-direction:column;gap:var(--s-3)}
-.v-start img{width:72px;height:72px}
-.v-start .label{color:var(--c-steel-light);margin:0}
+.plan text{font:600 22px var(--f-text);letter-spacing:.06em;fill:var(--c-graphite)}
+.doc{width:100%;max-width:240px;max-height:100%;overflow:hidden;background:var(--c-white);padding:10px 12px;clip-path:var(--clip-cut)}
+.doc .label{color:var(--c-steel);margin:0;white-space:nowrap}
+.doc dl{margin:4px 0 0}
+.doc dt{font:700 16px/1.1 var(--f-head);margin-top:6px;padding-bottom:4px;border-bottom:1.5px solid var(--c-concrete)}
 
-/* ---------- 5. Хто на постах ---------- */
+
+/* ---------- 5. Хто на постах: типографіка на графіті, без фото ---------- */
 .who{padding:var(--section-y) 0}
-.who .grid{align-items:center}
-.who .ph{grid-column:1/6;aspect-ratio:3/4}
-.who .ph img{object-position:0% 50%}
-.who .txt{grid-column:7/13}
-.who .state{font:700 clamp(30px,1.2rem + 1.8vw,48px)/1.05 var(--f-head);margin-top:var(--s-4)}
-.who .note{margin-top:var(--s-3);color:var(--c-steel)}
+.who .grid{align-items:start}
+.who .hd{grid-column:1/6}
+.who .hd h2{margin-top:var(--s-5);font-size:clamp(44px,1.6rem + 3.6vw,88px);line-height:var(--lh-h1);font-weight:800}
+.who .txt{grid-column:7/13;padding-top:calc(var(--s-5) + 30px)}
+.who .state{font-size:var(--fs-lead);font-weight:500;line-height:1.45;max-width:36ch}
+.who .note{margin-top:var(--s-2);color:var(--c-steel-light)}
 .who .pts{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-4);margin-top:var(--s-6)}
-.who .pts li{border-top:1.5px solid var(--c-graphite);padding-top:var(--s-3)}
-.who .pts b{display:block;font:700 22px/1.15 var(--f-head);margin-bottom:6px}
+.who .pts li{border-top:1.5px solid var(--c-paper);padding-top:var(--s-3);color:var(--c-steel-light)}
+.who .pts b{display:block;font:700 24px/1.15 var(--f-head);margin-bottom:6px;color:var(--c-paper)}
 
 /* ---------- 6. FAQ ---------- */
 .faq{background:var(--c-white);padding:var(--section-y) 0}
@@ -333,6 +334,15 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
 .ftr .bottom span.it{padding-right:16px;margin-right:16px;border-right:1px solid var(--c-night-line)}
 .ftr .bottom span.it:last-child{border:0}
 
+/* Мобільна панель дій (README, п. 12): ≤640, ховається на першому екрані і біля форми */
+.mbar{display:none}
+@media (max-width:640px){
+  .mbar{display:grid;grid-template-columns:1fr 1.5fr;gap:8px;position:fixed;left:0;right:0;bottom:0;z-index:40;padding:10px var(--gutter) calc(10px + env(safe-area-inset-bottom));background:var(--c-graphite);color:var(--c-paper);border-top:1px solid var(--c-night-line);transform:translateY(110%);transition:transform var(--dur-m) var(--ease-out);visibility:hidden}
+  .mbar.on{transform:none;visibility:visible}
+  .mbar .btn,.mbar .btn-ghost{min-height:56px;padding:12px 10px}
+  body{padding-bottom:84px}
+}
+
 /* Панель макета (не частина сайту) */
 .mock-bar{background:var(--c-concrete);color:var(--c-graphite);font-size:15px;line-height:1.4;padding:10px 0}
 .mock-bar .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px}
@@ -341,7 +351,11 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
 
 /* ---------- Планшет і мобільний ---------- */
 @media (max-width:1000px){
-  .route{grid-template-columns:1fr 1fr;row-gap:var(--s-6)}
+  .route{grid-template-columns:1fr;row-gap:var(--s-5)}
+  .step{display:grid;grid-template-columns:1fr 1fr;column-gap:var(--s-4);align-content:start}
+  .step > *{grid-column:1}
+  .step::before{grid-column:1/-1!important}
+  .step .v{grid-column:2;grid-row:2/span 5;margin-top:0;padding-top:0}
   .route .rail{display:none}
   .step .label{margin-top:0}
   .step::before{content:"";display:block;height:1.5px;background:var(--c-graphite);margin-bottom:var(--s-3)}
@@ -355,8 +369,8 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
   .pers .ph{aspect-ratio:4/3;order:-1;margin-bottom:var(--s-4)}
   .pers .btn-ghost{margin-top:var(--s-4)}
   .how .head p{margin-top:var(--s-3)}
-  .who .ph{aspect-ratio:1/1}
-  .who .txt{margin-top:var(--s-4)}
+  .who .txt{padding-top:var(--s-4)}
+  .who .hd h2{margin-top:var(--s-4)}
   .who .pts{grid-template-columns:1fr;margin-top:var(--s-5)}
   .faq .aside{position:static}
   .faq .list{margin-top:var(--s-5)}
@@ -368,9 +382,14 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
 }
 @media (max-width:640px){
   body{font-size:16px}
+  .seo .body,.spread .law{font-size:16px}
+  .seo h3{font-size:16px}
+  .ph-site.ph{aspect-ratio:auto}
+  .ph-site .pic{position:relative;inset:auto;aspect-ratio:4/3}
+  .ph-site .note{position:static}
   .route{grid-template-columns:1fr;row-gap:var(--s-5)}
-  .step .v.opt{display:none}
-  .step .v > div{aspect-ratio:16/10}
+  .step{display:flex}
+  .step .v{padding-top:var(--s-3)}
   .wiz{gap:6px;margin-bottom:var(--s-2)}
   .wiz li{font-size:0;padding-top:0}
   .wiz li b{display:none}
@@ -444,7 +463,7 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
 <article class="spread" id="budmaidanchyky" aria-labelledby="d1">
   <div class="wrap grid">
     <div class="ph ph-site cut">
-      <img src="img/construction-sketch.svg" width="800" height="600" alt="" loading="lazy">
+      <div class="pic"><img src="img/construction-sketch.svg" width="800" height="600" alt="" loading="lazy"></div>
       <p class="note"><b>[фото будмайданчика – від клієнта]</b>Кадр: в’їзд на майданчик увечері, техніка за огорожею, без облич і логотипів.</p>
     </div>
     <div class="txt">
@@ -534,7 +553,6 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
         <span class="label">Крок 1</span>
         <h3>Розмова</h3>
         <p>Об’єкт і ризик – телефоном або через форму.</p>
-        <div class="v opt"><div class="v-call"><span class="label">Телефон</span><a href="tel:+380675495710">+380 67 549 5710</a></div></div>
       </li>
       <li class="step">
         <span class="label">Крок 2</span>
@@ -542,52 +560,46 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
         <p>Скільки постів, де і як вони працюють – погоджуємо до договору.</p>
         <span class="todo">[уточнити: чи виїжджає менеджер на огляд, анкета 4.5]</span>
         <div class="v"><div>
-          <svg class="plan" viewBox="0 0 320 250" role="img" aria-label="Приклад схеми: територія з будівлею, в’їзд з постом, маршрут обходу">
+          <svg class="plan" viewBox="0 0 320 226" role="img" aria-label="Приклад схеми: територія з будівлею, в’їзд з постом, маршрут обходу">
             <rect class="ln" x="20" y="16" width="280" height="190"/>
             <rect class="gate" x="130" y="202" width="60" height="8"/>
             <rect class="bld" x="60" y="46" width="130" height="80"/>
             <rect class="ln" x="215" y="56" width="60" height="40" stroke-dasharray="4 4"/>
             <path class="route-ln" d="M40 36H280V186H40Z"/>
             <rect class="post" x="196" y="182" width="16" height="16"/>
-            <text x="218" y="177">ПОСТ</text>
-            <text x="20" y="240" class="cap">Схема – приклад, не реальний об’єкт</text>
+            <text x="218" y="180">ПОСТ</text>
           </svg>
-        </div></div>
+        </div><p class="v-cap">Схема – приклад, не реальний об’єкт</p></div>
       </li>
       <li class="step">
         <span class="label">Крок 3</span>
         <h3>Договір</h3>
         <p>Фіксуємо пости, графік і умови.</p>
-        <div class="v opt"><div>
+        <div class="v"><div>
           <div class="doc" aria-hidden="true">
-            <span class="label">Договір охорони</span>
-            <dl><dt>Пости</dt><dd></dd><dd></dd><dt>Графік</dt><dd></dd><dd></dd><dt>Умови</dt><dd></dd><dd></dd></dl>
+            <span class="label">Договір</span>
+            <dl><dt>Пости</dt><dt>Графік</dt><dt>Умови</dt></dl>
           </div>
-        </div></div>
+        </div><p class="v-cap">Зразок, не реальний договір</p></div>
       </li>
       <li class="step">
         <span class="label">Крок 4</span>
         <h3>Старт</h3>
         <p>Пост виходить у погоджений день.</p>
         <span class="todo">[уточнити: строк після підписання договору, анкета 3.3]</span>
-        <div class="v"><div class="v-start">
-          <img src="img/sv-mark-inverse.svg" width="72" height="72" alt="">
-          <span class="label">Пост на місці</span>
-        </div></div>
       </li>
     </ol>
   </div>
 </section>
 
 <!-- 5. Хто на постах -->
-<section class="who" id="posty" aria-labelledby="who-h">
+<section class="who dark" id="posty" aria-labelledby="who-h">
   <div class="wrap grid">
-    <div class="ph cut">
-      <img src="img/night-kpp-1344.webp" srcset="img/night-kpp-672.webp 672w, img/night-kpp-1344.webp 1344w" sizes="(max-width:900px) 100vw, 40vw" width="1344" height="752" loading="lazy" alt="Вечірній Київ: мокра вулиця, ліхтарі і Лавра вдалині">
-      <span class="ph-tag">ілюстративне фото</span>
+    <div class="hd">
+      <span class="post-tag"><i></i>На посту</span>
+      <h2 id="who-h">Хто на постах</h2>
     </div>
     <div class="txt">
-      <h2 id="who-h">Хто на постах</h2>
       <p class="state">Ветерани та співробітники з бойовим досвідом.</p>
       <p class="note">Імен і подробиць служби не публікуємо.</p>
       <ul class="pts">
@@ -794,6 +806,11 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
 </section>
 </main>
 
+<div class="mbar" aria-label="Швидкі дії">
+  <a class="btn-ghost" href="tel:+380675495710">Подзвонити</a>
+  <a class="btn" href="#zaiavka">Обговорити об’єкт</a>
+</div>
+
 <footer class="ftr">
   <div class="wrap">
     <div class="cols">
@@ -825,6 +842,17 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
   closeBtn.addEventListener('click', () => closeMenu());
   menu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => closeMenu(false)));
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) closeMenu(); });
+
+  /* Мобільна панель дій: видно, коли не видно ні першого екрана, ні заявки */
+  const mbar = document.querySelector('.mbar');
+  const seen = new Map();
+  const io = new IntersectionObserver(es => {
+    es.forEach(e => seen.set(e.target, e.isIntersecting));
+    const hide = [...seen.values()].some(Boolean);
+    mbar.classList.toggle('on', !hide);
+    mbar.toggleAttribute('inert', hide);
+  });
+  [document.querySelector('.cover'), document.getElementById('zaiavka')].forEach(el => io.observe(el));
 
   /* Майстер заявки */
   const form = document.getElementById('wizard');
