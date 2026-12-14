@@ -395,14 +395,14 @@
         <div class="pane" data-step="4" role="group" aria-labelledby="q4" hidden>
           <p class="q" id="q4">Куди передзвонити?</p>
           <div class="fields">
-            <div class="field" id="f-name"><label class="cap" for="in-name">Ім’я</label><input id="in-name" type="text" name="name" maxlength="60" autocomplete="name" required aria-describedby="e-name" placeholder="Як до вас звертатися"><p class="err" id="e-name">Вкажіть, як до вас звертатися</p></div>
-            <div class="field" id="f-tel"><label class="cap" for="in-tel">Телефон</label><input id="in-tel" type="tel" name="tel" autocomplete="tel" inputmode="tel" required aria-describedby="e-tel" placeholder="+380 XX XXX XX XX"><p class="err" id="e-tel">Перевірте номер: потрібно 12 цифр, формат +380 XX XXX XX XX</p></div>
+            <div class="field" id="f-name"><label class="cap" for="in-name">Ім’я</label><input id="in-name" type="text" name="name" maxlength="60" autocomplete="name" required placeholder="Як до вас звертатися"><p class="err" id="e-name">Вкажіть, як до вас звертатися</p></div>
+            <div class="field" id="f-tel"><label class="cap" for="in-tel">Телефон</label><input id="in-tel" type="tel" name="tel" autocomplete="tel" inputmode="tel" required placeholder="+380 XX XXX XX XX"><p class="err" id="e-tel">Перевірте номер: потрібно 12 цифр, формат +380 XX XXX XX XX</p></div>
             <div class="hp" aria-hidden="true"><label for="in-hp">Не заповнюйте це поле</label><input id="in-hp" type="text" name="hp_url" tabindex="-1" autocomplete="new-password"></div>
             <div class="ts" id="ts" hidden></div>
           </div>
           <div class="alert" role="alert" hidden data-server-error tabindex="-1"><b>Не вдалося надіслати.</b><span>Подзвоніть <a href="tel:+380675495710">+380 67 549 5710</a> або спробуйте ще раз – відповіді збережено.</span></div>
           <div class="nav-row"><button class="btn-ghost" type="button" data-back>Назад</button><button class="btn" type="submit" data-submit>Надіслати заявку</button></div>
-          <p class="consent">Надсилаючи заявку, ви погоджуєтеся з <a href="/privacy">політикою конфіденційності</a>. <span class="todo">[уточнити: текст згоди – після юриста, анкета 9.1–9.3]</span></p>
+          <p class="consent">Надсилаючи заявку, ви погоджуєтеся з <a href="privacy.html">політикою конфіденційності</a>. <span class="todo">[уточнити: текст згоди – після юриста, анкета 9.1–9.3]</span></p>
         </div>
 
         <p class="hint" data-hint>Відповіді можна змінити на будь-якому кроці.</p>
@@ -410,23 +410,23 @@
       </form>
 
       <!-- Успіх: приймач відповів 2xx -->
-      <div class="done-pane" data-done hidden tabindex="-1">
+      <div class="done-pane" data-done hidden tabindex="-1" role="region" aria-labelledby="done-h">
         <span class="post-tag"><i></i>Заявку отримали</span>
-        <h3>Дякуємо, <span data-out="name">[ім’я]</span></h3>
+        <h3 id="done-h">Дякуємо, <span data-out="name">[ім’я]</span></h3>
         <p>Менеджер передзвонить на <b class="nw" data-out="tel">[телефон]</b> <span class="todo" data-cfg="callback">[уточнити: за скільки, анкета 3.2]</span>.</p>
         <dl>
           <div><dt>Що охороняти</dt><dd data-out="what">Будмайданчик або техніку</dd></div>
           <div><dt>Графік</dt><dd data-out="sched">Цілодобово</dd></div>
           <div><dt>Коли почати</dt><dd data-out="when">Якнайшвидше</dd></div>
         </dl>
-        <a class="lnk" href="tel:+380675495710">Терміново – подзвоніть:&nbsp;<span class="nw">+380 67 549 5710</span></a>
+        <a class="lnk" href="tel:+380675495710">Терміново <span class="nw">–&nbsp;подзвоніть:&nbsp;+380 67 549 5710</span></a>
       </div>
 
       <!-- Онлайн не надіслано: приймач заявок не налаштовано (ENDPOINT порожній) або спрацював антиспам. Успіх не імітуємо. -->
-      <div class="done-pane off-pane" data-offline hidden tabindex="-1">
+      <div class="done-pane off-pane" data-offline hidden tabindex="-1" role="region" aria-labelledby="off-h">
         <span class="post-tag"><i></i>Залишився один крок</span>
-        <h3>Подзвоніть, щоб завершити заявку</h3>
-        <p>Наберіть <a class="nw" href="tel:+380675495710">+380 67 549 5710</a> і назвіть менеджеру відповіді нижче. Графік лінії – <span class="todo" data-cfg="hours">[уточнити: графік лінії, анкета 3.1]</span>.</p>
+        <h3 id="off-h">Подзвоніть, щоб завершити заявку</h3>
+        <p>Наберіть <a class="nw" href="tel:+380675495710">+380 67 549 5710</a> і назвіть менеджеру відповіді нижче. <span class="todo" data-cfg="hours">[уточнити: графік лінії, анкета 3.1]</span>.</p>
         <div class="off-acts" data-off-acts><a class="btn" href="tel:+380675495710">Подзвонити</a></div>
         <dl data-off-sum></dl>
         <button class="btn-ghost off-edit" type="button" data-edit>Змінити відповіді</button>
@@ -480,7 +480,7 @@
     <div class="cols">
       <div><a class="logo" href="#top" aria-label="Штурмова варта – на початок"><img src="img/sv-horizontal-inverse.svg" width="268" height="20" alt="" loading="lazy"></a></div>
       <div><h3>Напрями</h3><ul><li><a href="#budmaidanchyky">Будмайданчики і техніка</a></li><li><a href="#sklady">Логістика і вантажі</a></li><li><a href="#korporatyvnyi-spir">Об’єкти в корпоративному спорі</a></li><li><a href="#osobysta">Особиста охорона</a></li></ul></div>
-      <div><h3>Компанія</h3><ul><li><a href="#posty">Хто на постах</a></li><li><a href="#yak">Як ми працюємо</a></li><li><a href="#pytannia">Питання та відповіді</a></li><li><a href="#zaiavka">Залишити заявку</a></li><li class="soon">Кабінет клієнта – незабаром</li><li><a href="/privacy">Політика конфіденційності</a></li></ul></div>
+      <div><h3>Компанія</h3><ul><li><a href="#posty">Хто на постах</a></li><li><a href="#yak">Як ми працюємо</a></li><li><a href="#pytannia">Питання та відповіді</a></li><li><a href="#zaiavka">Залишити заявку</a></li><li class="soon">Кабінет клієнта – незабаром</li><li><a href="privacy.html">Політика конфіденційності</a></li></ul></div>
       <div><h3>Контакти</h3><ul><li><a href="tel:+380675495710">+380 67 549 5710</a></li><li>Київ, <span class="todo">[уточнити: адреса]</span></li><li><span class="todo" data-cfg="email">[уточнити: e-mail]</span></li><li><span class="todo" data-cfg="messengers">[уточнити: месенджери]</span></li></ul></div>
     </div>
     <p class="bottom"><span class="it"><span class="todo">[уточнити: точна назва з ЄДР]</span></span><span class="it">Код ЄДРПОУ <span class="todo">[уточнити]</span></span><span class="it">© 2026</span></p>

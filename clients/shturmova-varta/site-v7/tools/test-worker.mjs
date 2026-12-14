@@ -8,7 +8,7 @@ const ok = (c, n, x) => { if (c) { pass++; console.log('  ок   ' + n); } else 
 
 const ORIGIN = 'https://shturmova-varta.example';
 const ENV = { ALLOWED_ORIGIN: ORIGIN, TG_BOT_TOKEN: 'test-token', TG_CHAT_ID: '-100', MIN_FILL_MS: '3000' };
-const GOOD = { service: 'Об’єкт', service_code: 'object', details: 'Склад чи виробництво', address: 'Київ', schedule: 'Цілодобово', start: 'Якнайшвидше',
+const GOOD = { service: 'Об’єкт', service_code: 'object', details: 'Склад чи виробництво', address: 'Київ', about: 'Склад, два в’їзди', schedule: 'Цілодобово', start: 'Якнайшвидше',
   name: 'Петро', phone: '+380671234567', channel: 'Дзвінок', page: ORIGIN + '/wizard.html', referrer: 'https://google.com/', elapsed_ms: 25000, hp_url: '',
   utm_source: 'google', utm_medium: 'cpc', utm_campaign: 'c1', utm_term: 'охорона', utm_content: 'ad1', gclid: 'G1', fbclid: 'F1' };
 
@@ -34,6 +34,9 @@ r = await call(GOOD); ok(r.status === 200 && tg.length === 1, 'коректна 
 ok(r.headers.get('Access-Control-Allow-Origin') === ORIGIN, 'CORS: свій Origin');
 const msg = tg[0] || '';
 ok(['utm_medium: cpc', 'utm_term: охорона', 'utm_content: ad1', 'gclid: G1', 'fbclid: F1', 'Звідки перейшли: https://google.com/'].every(s => msg.includes(s)), 'у повідомленні utm_medium/term/content, gclid, fbclid, referrer', msg);
+ok(msg.includes('Про об’єкт або задачу: Склад, два в’їзди'), 'поле about у повідомленні', msg);
+tg = [];
+r = await call({ ...GOOD, about: 'а'.repeat(600) }); ok(r.status === 200 && tg[0].includes('Про об’єкт або задачу: ' + 'а'.repeat(500) + '\n') && !tg[0].includes('а'.repeat(501)), 'about обрізається до 500 символів', r.status);
 tg = [];
 r = await call(new URLSearchParams({ ...GOOD, elapsed_ms: '25000' }).toString(), { ct: 'application/x-www-form-urlencoded' }); ok(r.status === 200, 'формат form → 200');
 tg = [];

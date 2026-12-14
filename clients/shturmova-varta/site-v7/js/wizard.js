@@ -79,6 +79,8 @@
   }
   function fmtN(n) { return PFX + [n.slice(0, 2), n.slice(2, 5), n.slice(5, 7), n.slice(7, 9)].filter(Boolean).join(' '); }
   function fmt(v) { return fmtN(core(v).slice(0, 9)); }
+  // як номер показано на сайті: +380 67 549 5710 (у полі лишається маска +380 XX XXX XX XX)
+  function disp(v) { var n = core(v).slice(0, 9); return '+380 ' + [n.slice(0, 2), n.slice(2, 5), n.slice(5, 9)].filter(Boolean).join(' '); }
   function natOf(v) { return digits(v.slice(PFX.length)).slice(0, 9); }
   function idxAt(v, pos) { return pos <= PFX.length ? 0 : digits(v.slice(PFX.length, pos)).length; }
   function posOf(v, k) {
@@ -133,7 +135,9 @@
   function telOk() { var d = digits(tel.value); return d.length === 12 && d.slice(0, 3) === '380'; }
   function setErr(input, bad) {
     input.closest('.field').classList.toggle('is-error', bad);
-    if (bad) input.setAttribute('aria-invalid', 'true'); else input.removeAttribute('aria-invalid');
+    // текст помилки прив’язуємо лише тоді, коли він видимий
+    if (bad) { input.setAttribute('aria-invalid', 'true'); input.setAttribute('aria-describedby', input === nm ? 'e-name' : 'e-tel'); }
+    else { input.removeAttribute('aria-invalid'); input.removeAttribute('aria-describedby'); }
   }
   function checkName() { var bad = !nameOk(); setErr(nm, bad); return !bad; }
   function checkTel() { var bad = !telOk(); setErr(tel, bad); return !bad; }
@@ -164,7 +168,7 @@
   }
   function sumRows(a) {
     return [['Що охороняти', a.service], a.service_code === 'person' ? ['Формат', a.details] : ['Адреса', a.address],
-      ['Про об’єкт', a.about], ['Графік', a.schedule], ['Коли почати', a.start], ['Ім’я', a.name], ['Телефон', fmt(a.phone)]];
+      ['Про об’єкт', a.about], ['Графік', a.schedule], ['Коли почати', a.start], ['Ім’я', a.name], ['Телефон', disp(a.phone)]];
   }
   function sumText(a) { return sumRows(a).map(function (r) { return r[0] + ': ' + (r[1] || 'не вказано'); }).join('\n'); }
   function payload(a) {
@@ -187,7 +191,7 @@
   }
   function success(a) {
     done.querySelector('[data-out="name"]').textContent = a.name;
-    done.querySelector('[data-out="tel"]').textContent = fmt(a.phone);
+    done.querySelector('[data-out="tel"]').textContent = disp(a.phone);
     done.querySelector('[data-out="what"]').textContent = a.service;
     done.querySelector('[data-out="sched"]').textContent = a.schedule;
     done.querySelector('[data-out="when"]').textContent = a.start;
@@ -207,6 +211,7 @@
     if (C.TELEGRAM_URL) alt(C.TELEGRAM_URL, 'Telegram');
     if (C.VIBER_URL) alt(C.VIBER_URL, 'Viber');
     reveal(off);
+    say('Заявку онлайн не надіслано. Подзвоніть, щоб завершити заявку');
   }
   off.querySelector('[data-edit]').addEventListener('click', function () { off.hidden = true; form.hidden = false; show(4, true); });
 
@@ -245,7 +250,7 @@
     if (!C.ENDPOINT || bot) { SV.track('lead_offline', { reason: !C.ENDPOINT ? 'no_endpoint' : 'antispam' }); offline(a); return; }
     setSending(true); say('Надсилаємо заявку');
     post(payload(a)).then(function () {
-      setSending(false); SV.track('generate_lead', { service: a.service_code }); success(a);
+      setSending(false); SV.track('generate_lead', { service: a.service_code }); success(a); say('Заявку отримали');
     }, function () {
       setSending(false); SV.track('lead_error', { service: a.service_code });
       alertBox.hidden = false; alertBox.focus({ preventScroll: true });
